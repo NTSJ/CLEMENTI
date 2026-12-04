@@ -542,7 +542,15 @@ Public Class FRMHHIDBC
             End If
 
             ' Creo il nodo del componente.
-            Dim oNodoFiglio As New TreeNode(CreaTestoNodo(oRelazione.oCodiceFiglio))
+            Dim strTestoNodo As String =
+                                            CreaTestoNodo(oRelazione.oCodiceFiglio) &
+                                            " (Q.tà = " &
+                                            oRelazione.Quantita.ToString(
+                                                "G",
+                                                Globalization.CultureInfo.CurrentCulture
+                                            ) &
+                                            ")"
+            Dim oNodoFiglio As New TreeNode(strTestoNodo)
 
             ' Conservo la relazione associata a questa specifica occorrenza.
             oNodoFiglio.Tag = oRelazione
