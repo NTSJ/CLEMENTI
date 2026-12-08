@@ -97,6 +97,7 @@ Public Class CLEHHIDBC
         Dim dttArticoli As DataTable = Nothing ' BOMDB_DOC
         Dim ds As New DataSet
         Dim dttConfigurazioniMP As DataTable = Nothing
+        Dim dttCodiciArticoliERP As DataTable = Nothing
 
         Try
             olsDistinteBase.Clear()
@@ -119,19 +120,42 @@ Public Class CLEHHIDBC
             dttConfigurazioniMP =
             oCldIdbc.LeggiConfigurazioniMP(strDittaCorrente)
 
-            If dttConfigurazioniMP.Rows.Count = 0 Then
-                olsErroriImportazione.Add(
-                    "ATTENZIONE: nessuna configurazione materia prima " &
-                    "presente per la ditta " & strDittaCorrente
-            )
-
-            End If
-
             If dttConfigurazioniMP Is Nothing Then
                 Throw New Exception(
                 "Impossibile leggere le configurazioni delle materie prime."
             )
             End If
+
+
+            If dttConfigurazioniMP.Rows.Count = 0 Then
+                olsErroriImportazione.Add(
+                    "ATTENZIONE: nessuna configurazione materia prima " &
+                    "presente per la ditta " & strDittaCorrente
+                )
+            End If
+
+            ' --------------------------------------------------
+            ' Leggo una sola volta i codici dell'anagrafica ARTICO
+            ' della ditta corrente.
+            ' In caso di errore interrompo l'elaborazione.
+            ' --------------------------------------------------
+
+            dttCodiciArticoliERP = oCldIdbc.LeggiCodiciArticoli(strDittaCorrente)
+
+            If dttCodiciArticoliERP Is Nothing Then
+                ThrowRemoteEvent(New NTSEventArgs("", "Impossibile leggere l'anagrafica articoli (ARTICO)"))
+            End If
+
+            ' Creo un insieme contenente tutti i codici ERP.
+            ' HashSet consente ricerche molto rapide.
+
+            Dim hsCodiciArticoliERP As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            For Each drArticoloERP As DataRow In dttCodiciArticoliERP.Rows
+                Dim strCodiceERP As String = Convert.ToString(drArticoloERP("ar_codart")).Trim()
+                If Not String.IsNullOrWhiteSpace(strCodiceERP) Then
+                    hsCodiciArticoliERP.Add(strCodiceERP)
+                End If
+            Next
 
 
             ' --------------------------------------------------
@@ -145,9 +169,48 @@ Public Class CLEHHIDBC
             ' Creo l'indice delle anagrafiche articoli
             Dim dizArticoli As Dictionary(Of String, HHDTO_articolo) = CreaIndiceArticoli(dttArticoli)
 
-            '' ricavo solo i codici padre
-            'Dim dttPadre As DataTable = dttLink.Select("BOM_ORDER=BOM_PARENT and BOM_ORDER='BCLM0000005967'").
-            '                                CopyToDataTable().DefaultView.ToTable(True, {"BOM_ORDER", "BOM_PARENT", "CODE", "DESC1"})
+            ' -------------------------
+            ' --------------------------------------------------
+            ' Individuo gli UID degli articoli effettivamente
+            ' utilizzati nelle distinte.
+            '
+            ' BOM_PARENT identifica gli articoli padre,
+            ' BOM_CHILD identifica i componenti.
+            ' --------------------------------------------------
+
+            Dim hsUidArticoliInDistinte As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+
+            For Each drLink As DataRow In dttLink.Rows
+                Dim strUidPadre As String = Convert.ToString(drLink("BOM_PARENT")).Trim()
+                Dim strUidFiglio As String = Convert.ToString(drLink("BOM_CHILD")).Trim()
+                If Not String.IsNullOrWhiteSpace(strUidPadre) Then
+                    hsUidArticoliInDistinte.Add(strUidPadre)
+                End If
+                If Not String.IsNullOrWhiteSpace(strUidFiglio) Then
+                    hsUidArticoliInDistinte.Add(strUidFiglio)
+                End If
+            Next
+
+            ' --------------------------------------------------
+            ' Verifico l'esistenza in Business di tutti e soli
+            ' gli articoli DBCent effettivamente presenti nelle distinte.
+            '
+            ' Le MP gestionali create successivamente non vengono
+            ' sottoposte a questo controllo.
+            ' --------------------------------------------------
+
+            For Each oArticoloDBCent As HHDTO_articolo In dizArticoli.Values
+
+                If hsUidArticoliInDistinte.Contains(oArticoloDBCent.BOM_UID) Then
+                    Dim strCodiceDBCent As String = Convert.ToString(oArticoloDBCent.CODE).Trim()
+                    oArticoloDBCent.EsistenteInGestionale = Not String.IsNullOrWhiteSpace(strCodiceDBCent) AndAlso
+                                                            hsCodiciArticoliERP.Contains(strCodiceDBCent)
+                End If
+
+            Next
+
+
+            ' --------------------------
 
             ' --------------------------------------------------
             ' Individuo le distinte radice

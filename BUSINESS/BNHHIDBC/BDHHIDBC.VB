@@ -157,6 +157,25 @@ Public Class CLDHHIDBC
     End Function
 
 
+    ''' <summary>
+    ''' Legge tutti gli articoli presenti in tabella ARTICO (solo ar_codart)
+    ''' </summary>
+    ''' <param name="strDitta"></param>
+    ''' <returns></returns>
+    Public Overridable Function LeggiCodiciArticoli(strDitta As String) As DataTable
+        Dim strSQL As String = ""
+
+        Try
+
+            strSQL = $"select artico.ar_codart from artico where artico.codditt={CStrSQL(strDitta)}"
+            Return OpenRecordset(strSQL, CLE__APP.DBTIPO.DBAZI)
+
+        Catch ex As Exception
+            CLN__STD.GestErr(ex, Me, "")
+            Return Nothing
+        End Try
+    End Function
+
 
 #Region "Metodi per connessione\interrogazione database esterno"
 

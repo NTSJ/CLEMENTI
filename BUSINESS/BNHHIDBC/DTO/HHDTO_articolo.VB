@@ -19,4 +19,11 @@ Public Class HHDTO_articolo
     ' Identifica un articolo MP aggiunto da gestionale
     Public Property IsMateriaPrimaGestionale As Boolean
 
+    ''' <summary>
+    ''' Indica se l'articolo proveniente da DBCent è presente
+    ''' nell'anagrafica articoli di Business.
+    ''' Per le MP gestionali aggiunte successivamente il valore non viene utilizzato.
+    ''' </summary>
+    Public Property EsistenteInGestionale As Boolean
+
 End Class

@@ -1,7 +1,8 @@
 Imports System.Data
 Imports DevExpress.XtraBars
 Imports NTSInformatica.CLN__STD
-' Imports System.Windows.Forms
+Imports System.Drawing
+
 Public Class FRMHHIDBC
 
 #Region "moduli"
@@ -74,6 +75,7 @@ Public Class FRMHHIDBC
     Friend WithEvents fmLegenda As NTSGroupBox
     Friend WithEvents lbMpLamieraKO As NTSLabel
     Friend WithEvents lbMpLamieraOK As NTSLabel
+    Friend WithEvents lbCodartInesistente As NTSLabel
     Public WithEvents ImageList1 As ImageList
 
 #End Region
@@ -133,6 +135,7 @@ Public Class FRMHHIDBC
         Me.pnIdbc = New NTSInformatica.NTSPanel()
         Me.fmRisultati = New NTSInformatica.NTSGroupBox()
         Me.trDiba = New NTSInformatica.NTSTreeView()
+        Me.lbCodartInesistente = New NTSInformatica.NTSLabel()
         CType(Me.dttSmartArt, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NtsBarManager1, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.pnRight, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -278,6 +281,7 @@ Public Class FRMHHIDBC
         Me.fmLegenda.AllowDrop = True
         Me.fmLegenda.Appearance.BackColor = System.Drawing.Color.Transparent
         Me.fmLegenda.Appearance.Options.UseBackColor = True
+        Me.fmLegenda.Controls.Add(Me.lbCodartInesistente)
         Me.fmLegenda.Controls.Add(Me.lbMpLamieraKO)
         Me.fmLegenda.Controls.Add(Me.lbMpLamieraOK)
         Me.fmLegenda.Dock = System.Windows.Forms.DockStyle.Fill
@@ -294,8 +298,8 @@ Public Class FRMHHIDBC
         Me.lbMpLamieraKO.Location = New System.Drawing.Point(4, 48)
         Me.lbMpLamieraKO.Name = "lbMpLamieraKO"
         Me.lbMpLamieraKO.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
-        Me.lbMpLamieraKO.Size = New System.Drawing.Size(316, 20)
-        Me.lbMpLamieraKO.Text = "Materia prima LAMIERA non trovata"
+        Me.lbMpLamieraKO.Size = New System.Drawing.Size(320, 20)
+        Me.lbMpLamieraKO.Text = "TESTO = Associazione materia prima LAMIERA non trovata"
         Me.lbMpLamieraKO.UseMnemonic = False
         '
         'lbMpLamieraOK
@@ -307,7 +311,7 @@ Public Class FRMHHIDBC
         Me.lbMpLamieraOK.Name = "lbMpLamieraOK"
         Me.lbMpLamieraOK.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
         Me.lbMpLamieraOK.Size = New System.Drawing.Size(316, 20)
-        Me.lbMpLamieraOK.Text = "Materia prima LAMIERA trovata"
+        Me.lbMpLamieraOK.Text = "TESTO = Associazione materia prima LAMIERA trovata"
         Me.lbMpLamieraOK.UseMnemonic = False
         '
         'fmInfo
@@ -358,6 +362,18 @@ Public Class FRMHHIDBC
         Me.trDiba.Name = "trDiba"
         Me.trDiba.Size = New System.Drawing.Size(359, 493)
         Me.trDiba.TabIndex = 0
+        '
+        'lbCodartInesistente
+        '
+        Me.lbCodartInesistente.AutoEllipsis = True
+        Me.lbCodartInesistente.BackColor = System.Drawing.Color.Transparent
+        Me.lbCodartInesistente.ForeColor = System.Drawing.Color.Red
+        Me.lbCodartInesistente.Location = New System.Drawing.Point(4, 72)
+        Me.lbCodartInesistente.Name = "lbCodartInesistente"
+        Me.lbCodartInesistente.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
+        Me.lbCodartInesistente.Size = New System.Drawing.Size(316, 20)
+        Me.lbCodartInesistente.Text = "*** = Articolo non presente in anagrafica"
+        Me.lbCodartInesistente.UseMnemonic = False
         '
         'FRMHHIDBC
         '
@@ -479,6 +495,11 @@ Public Class FRMHHIDBC
             ImageList1.Images.Add("lavo", oApp.NTSBitmapFromFile("TREEVIEW", oApp.ChildImageDir & "\chiaveinglese.png")) 'lavorazionr corrente
             trDiba.ImageList = ImageList1
 
+            ' Consente di evidenziare in rosso esclusivamente il prefisso ***
+            ' degli articoli DBCent non presenti nell'anagrafica Business Cube.
+            trDiba.DrawMode = TreeViewDrawMode.OwnerDrawText
+
+            pnRight.Width = 400
 
             'Chiamo lo script per inizializzare i controlli caricati con Source Extender
             NTSScriptExec("InitControls", Me, Nothing)
@@ -741,7 +762,19 @@ Public Class FRMHHIDBC
             Return "(Articolo non disponibile)"
         End If
 
-        Return oArticolo.CODE & " - " & oArticolo.DESC1
+        Dim strPrefisso As String = ""
+
+        ' Aggiungo *** solamente agli articoli provenienti
+        ' da DBCent che non risultano presenti in ARTICO.
+        '
+        ' Le materie prime gestionali vengono escluse.
+        If Not oArticolo.IsMateriaPrimaGestionale AndAlso
+            Not oArticolo.EsistenteInGestionale AndAlso
+            Not String.IsNullOrWhiteSpace(Convert.ToString(oArticolo.CODE)) Then
+            strPrefisso = "*** "
+        End If
+
+        Return strPrefisso & oArticolo.CODE & " - " & oArticolo.DESC1
 
     End Function
 
@@ -856,6 +889,121 @@ Public Class FRMHHIDBC
             CLN__STD.GestErr(ex, Me, oApp.InfoError)
 
         End Try
+
+    End Sub
+
+
+    ''' <summary>
+    ''' Ridisegna il testo dei nodi non modificandone l'aspetto generale,
+    ''' ma sovrapponendo in rosso i soli tre asterischi degli articoli mancanti.
+    ''' </summary>
+    Public Overridable Sub trDiba_DrawNode(ByVal sender As Object, ByVal e As DrawTreeNodeEventArgs) Handles trDiba.DrawNode
+
+        ' Recupero l'articolo associato al nodo.
+        ' I nodi radice hanno direttamente HHDTO_articolo nel Tag.
+        ' I nodi figli hanno HHDTO_movdis_row nel Tag.
+
+        Dim oArticolo As HHDTO_articolo = TryCast(e.Node.Tag, HHDTO_articolo)
+
+        If oArticolo Is Nothing Then
+
+            Dim oRelazione As HHDTO_movdis_row = TryCast(e.Node.Tag, HHDTO_movdis_row)
+            If oRelazione IsNot Nothing Then
+                oArticolo = oRelazione.oCodiceFiglio
+            End If
+
+        End If
+
+        ' Verifico se si tratta di un articolo mancante.
+
+        Dim bArticoloMancante As Boolean =
+                                        oArticolo IsNot Nothing AndAlso
+                                        Not oArticolo.IsMateriaPrimaGestionale AndAlso
+                                        Not oArticolo.EsistenteInGestionale AndAlso
+                                        Not String.IsNullOrWhiteSpace(Convert.ToString(oArticolo.CODE))
+
+        ' Se l'articolo esiste, utilizzo il disegno standard.
+
+        If Not bArticoloMancante Then
+            e.DrawDefault = True
+            Return
+        End If
+
+        ' --------------------------------------------------
+        ' Disegno personalizzato per gli articoli mancanti.
+        ' --------------------------------------------------
+
+        e.DrawDefault = False
+
+        Dim oFont As Font =
+        If(e.Node.NodeFont, trDiba.Font)
+
+        ' Mantengo il colore originale del nodo.
+        ' Questo è importante per non perdere la colorazione
+        ' verde/rossa già prevista per le foglie LAMIERA.
+
+        Dim oColoreTesto As Color = e.Node.ForeColor
+
+        If oColoreTesto.IsEmpty Then
+            oColoreTesto = trDiba.ForeColor
+        End If
+
+        ' Gestione della selezione del nodo.
+
+        If (e.State And TreeNodeStates.Selected) =
+        TreeNodeStates.Selected Then
+
+            oColoreTesto = SystemColors.HighlightText
+
+        End If
+
+        Dim oFlags As TextFormatFlags =
+        TextFormatFlags.Left Or
+        TextFormatFlags.VerticalCenter Or
+        TextFormatFlags.SingleLine Or
+        TextFormatFlags.NoPrefix Or
+        TextFormatFlags.NoPadding
+
+        ' Disegno l'intero testo utilizzando il colore originale.
+
+        TextRenderer.DrawText(
+                e.Graphics,
+                e.Node.Text,
+                oFont,
+                e.Bounds,
+                oColoreTesto,
+                oFlags
+            )
+
+        ' Calcolo la larghezza occupata dai tre asterischi.
+
+        Dim oDimensione As Size = TextRenderer.MeasureText(
+                    e.Graphics,
+                    "***",
+                    oFont,
+                    New Size(Integer.MaxValue, e.Bounds.Height),
+                    oFlags Or TextFormatFlags.NoPadding
+                )
+
+        ' Definisco l'area in cui ridisegnare gli asterischi.
+
+        Dim oAreaAsterischi As New Rectangle(
+                e.Bounds.X,
+                e.Bounds.Y,
+                oDimensione.Width + 2,
+                e.Bounds.Height
+            )
+
+        ' Ridisegno esclusivamente gli asterischi in rosso.
+
+        TextRenderer.DrawText(
+                    e.Graphics,
+                    "***",
+                    oFont,
+                    oAreaAsterischi,
+                    Color.Red,
+                    oFlags
+                )
 
     End Sub
 
