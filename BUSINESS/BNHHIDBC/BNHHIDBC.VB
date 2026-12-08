@@ -60,8 +60,8 @@ Public Class FRMHHIDBC
     Public WithEvents tlbMain As NTSInformatica.NTSBar
     Public WithEvents tlbZoom As NTSInformatica.NTSBarButtonItem
     Public WithEvents tlbStrumenti As NTSInformatica.NTSBarSubItem
-    Public WithEvents tlbEspandiTutto As NTSInformatica.NTSBarSubItem
-    Public WithEvents tlbCollassaTutto As NTSInformatica.NTSBarSubItem
+    Public WithEvents tlbEspandiTutto As NTSInformatica.NTSBarButtonItem
+    Public WithEvents tlbCollassaTutto As NTSInformatica.NTSBarButtonItem
     Public WithEvents tlbGuida As NTSInformatica.NTSBarButtonItem
     Public WithEvents tlbEsci As NTSInformatica.NTSBarButtonItem
     Public WithEvents tlbElabora As NTSBarButtonItem
@@ -113,8 +113,8 @@ Public Class FRMHHIDBC
         Me.NtsBarManager1 = New NTSInformatica.NTSBarManager()
         Me.tlbMain = New NTSInformatica.NTSBar()
         Me.tlbElabora = New NTSInformatica.NTSBarButtonItem()
-        Me.tlbEspandiTutto = New NTSInformatica.NTSBarSubItem()
-        Me.tlbCollassaTutto = New NTSInformatica.NTSBarSubItem()
+        Me.tlbEspandiTutto = New NTSInformatica.NTSBarButtonItem()
+        Me.tlbCollassaTutto = New NTSInformatica.NTSBarButtonItem()
         Me.tlbZoom = New NTSInformatica.NTSBarButtonItem()
         Me.tlbStrumenti = New NTSInformatica.NTSBarSubItem()
         Me.tlbGuida = New NTSInformatica.NTSBarButtonItem()
@@ -125,25 +125,25 @@ Public Class FRMHHIDBC
         Me.barDockControlRight = New DevExpress.XtraBars.BarDockControl()
         Me.ImageList1 = New System.Windows.Forms.ImageList(Me.components)
         Me.pnRight = New NTSInformatica.NTSPanel()
+        Me.fmLegenda = New NTSInformatica.NTSGroupBox()
+        Me.lbMpLamieraKO = New NTSInformatica.NTSLabel()
+        Me.lbMpLamieraOK = New NTSInformatica.NTSLabel()
         Me.fmInfo = New NTSInformatica.NTSGroupBox()
         Me.NtsSplitter1 = New NTSInformatica.NTSSplitter()
         Me.pnIdbc = New NTSInformatica.NTSPanel()
         Me.fmRisultati = New NTSInformatica.NTSGroupBox()
         Me.trDiba = New NTSInformatica.NTSTreeView()
-        Me.fmLegenda = New NTSInformatica.NTSGroupBox()
-        Me.lbMpLamieraOK = New NTSInformatica.NTSLabel()
-        Me.lbMpLamieraKO = New NTSInformatica.NTSLabel()
         CType(Me.dttSmartArt, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NtsBarManager1, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.pnRight, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.pnRight.SuspendLayout()
+        CType(Me.fmLegenda, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.fmLegenda.SuspendLayout()
         CType(Me.fmInfo, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.pnIdbc, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.pnIdbc.SuspendLayout()
         CType(Me.fmRisultati, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.fmRisultati.SuspendLayout()
-        CType(Me.fmLegenda, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.fmLegenda.SuspendLayout()
         Me.SuspendLayout()
         '
         'NtsBarManager1
@@ -269,9 +269,46 @@ Public Class FRMHHIDBC
         Me.pnRight.Controls.Add(Me.fmLegenda)
         Me.pnRight.Controls.Add(Me.fmInfo)
         Me.pnRight.Dock = System.Windows.Forms.DockStyle.Right
-        Me.pnRight.Location = New System.Drawing.Point(364, 0)
+        Me.pnRight.Location = New System.Drawing.Point(366, 0)
         Me.pnRight.Name = "pnRight"
         Me.pnRight.Size = New System.Drawing.Size(332, 518)
+        '
+        'fmLegenda
+        '
+        Me.fmLegenda.AllowDrop = True
+        Me.fmLegenda.Appearance.BackColor = System.Drawing.Color.Transparent
+        Me.fmLegenda.Appearance.Options.UseBackColor = True
+        Me.fmLegenda.Controls.Add(Me.lbMpLamieraKO)
+        Me.fmLegenda.Controls.Add(Me.lbMpLamieraOK)
+        Me.fmLegenda.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.fmLegenda.Location = New System.Drawing.Point(0, 0)
+        Me.fmLegenda.Name = "fmLegenda"
+        Me.fmLegenda.Size = New System.Drawing.Size(332, 118)
+        Me.fmLegenda.Text = "LEGENDA COLORI"
+        '
+        'lbMpLamieraKO
+        '
+        Me.lbMpLamieraKO.AutoEllipsis = True
+        Me.lbMpLamieraKO.BackColor = System.Drawing.Color.Transparent
+        Me.lbMpLamieraKO.ForeColor = System.Drawing.Color.Red
+        Me.lbMpLamieraKO.Location = New System.Drawing.Point(4, 48)
+        Me.lbMpLamieraKO.Name = "lbMpLamieraKO"
+        Me.lbMpLamieraKO.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
+        Me.lbMpLamieraKO.Size = New System.Drawing.Size(316, 20)
+        Me.lbMpLamieraKO.Text = "Materia prima LAMIERA non trovata"
+        Me.lbMpLamieraKO.UseMnemonic = False
+        '
+        'lbMpLamieraOK
+        '
+        Me.lbMpLamieraOK.AutoEllipsis = True
+        Me.lbMpLamieraOK.BackColor = System.Drawing.Color.Transparent
+        Me.lbMpLamieraOK.ForeColor = System.Drawing.Color.ForestGreen
+        Me.lbMpLamieraOK.Location = New System.Drawing.Point(4, 24)
+        Me.lbMpLamieraOK.Name = "lbMpLamieraOK"
+        Me.lbMpLamieraOK.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
+        Me.lbMpLamieraOK.Size = New System.Drawing.Size(316, 20)
+        Me.lbMpLamieraOK.Text = "Materia prima LAMIERA trovata"
+        Me.lbMpLamieraOK.UseMnemonic = False
         '
         'fmInfo
         '
@@ -279,7 +316,7 @@ Public Class FRMHHIDBC
         Me.fmInfo.Appearance.BackColor = System.Drawing.Color.Transparent
         Me.fmInfo.Appearance.Options.UseBackColor = True
         Me.fmInfo.Dock = System.Windows.Forms.DockStyle.Bottom
-        Me.fmInfo.Location = New System.Drawing.Point(0, 120)
+        Me.fmInfo.Location = New System.Drawing.Point(0, 118)
         Me.fmInfo.Name = "fmInfo"
         Me.fmInfo.Size = New System.Drawing.Size(332, 400)
         Me.fmInfo.Text = "INFO"
@@ -312,7 +349,7 @@ Public Class FRMHHIDBC
         Me.fmRisultati.Location = New System.Drawing.Point(0, 0)
         Me.fmRisultati.Name = "fmRisultati"
         Me.fmRisultati.Size = New System.Drawing.Size(363, 518)
-        Me.fmRisultati.Text = "RISULTATI ELABORAZIONE"
+        Me.fmRisultati.Text = "DISTINTE BASE DA IMPORTARE"
         '
         'trDiba
         '
@@ -321,43 +358,6 @@ Public Class FRMHHIDBC
         Me.trDiba.Name = "trDiba"
         Me.trDiba.Size = New System.Drawing.Size(359, 493)
         Me.trDiba.TabIndex = 0
-        '
-        'fmLegenda
-        '
-        Me.fmLegenda.AllowDrop = True
-        Me.fmLegenda.Appearance.BackColor = System.Drawing.Color.Transparent
-        Me.fmLegenda.Appearance.Options.UseBackColor = True
-        Me.fmLegenda.Controls.Add(Me.lbMpLamieraKO)
-        Me.fmLegenda.Controls.Add(Me.lbMpLamieraOK)
-        Me.fmLegenda.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.fmLegenda.Location = New System.Drawing.Point(0, 0)
-        Me.fmLegenda.Name = "fmLegenda"
-        Me.fmLegenda.Size = New System.Drawing.Size(332, 118)
-        Me.fmLegenda.Text = "LEGENDA COLORI"
-        '
-        'lbMpLamieraOK
-        '
-        Me.lbMpLamieraOK.AutoEllipsis = True
-        Me.lbMpLamieraOK.BackColor = System.Drawing.Color.Transparent
-        Me.lbMpLamieraOK.ForeColor = System.Drawing.Color.ForestGreen
-        Me.lbMpLamieraOK.Location = New System.Drawing.Point(4, 24)
-        Me.lbMpLamieraOK.Name = "lbMpLamieraOK"
-        Me.lbMpLamieraOK.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
-        Me.lbMpLamieraOK.Size = New System.Drawing.Size(316, 20)
-        Me.lbMpLamieraOK.Text = "Materia prima LAMIERA trovata"
-        Me.lbMpLamieraOK.UseMnemonic = False
-        '
-        'lbMpLamieraKO
-        '
-        Me.lbMpLamieraKO.AutoEllipsis = True
-        Me.lbMpLamieraKO.BackColor = System.Drawing.Color.Transparent
-        Me.lbMpLamieraKO.ForeColor = System.Drawing.Color.Red
-        Me.lbMpLamieraKO.Location = New System.Drawing.Point(4, 48)
-        Me.lbMpLamieraKO.Name = "lbMpLamieraKO"
-        Me.lbMpLamieraKO.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
-        Me.lbMpLamieraKO.Size = New System.Drawing.Size(316, 20)
-        Me.lbMpLamieraKO.Text = "Materia prima LAMIERA non trovata"
-        Me.lbMpLamieraKO.UseMnemonic = False
         '
         'FRMHHIDBC
         '
@@ -376,13 +376,13 @@ Public Class FRMHHIDBC
         CType(Me.NtsBarManager1, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.pnRight, System.ComponentModel.ISupportInitialize).EndInit()
         Me.pnRight.ResumeLayout(False)
+        CType(Me.fmLegenda, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.fmLegenda.ResumeLayout(False)
         CType(Me.fmInfo, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.pnIdbc, System.ComponentModel.ISupportInitialize).EndInit()
         Me.pnIdbc.ResumeLayout(False)
         CType(Me.fmRisultati, System.ComponentModel.ISupportInitialize).EndInit()
         Me.fmRisultati.ResumeLayout(False)
-        CType(Me.fmLegenda, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.fmLegenda.ResumeLayout(False)
         Me.ResumeLayout(False)
         Me.PerformLayout()
 
