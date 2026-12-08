@@ -38,5 +38,15 @@ Public Class HHDTO_movdis_row
     ''' <returns></returns>
     Public Property UltimoLivello As Boolean
 
+    ''' <summary>
+    ''' Materia prima gestionale associata alla foglia
+    ''' </summary>
+    Public Property oMateriaPrimaGestionale As HHDTO_articolo
+
+    ''' <summary>
+    ''' Quantità della materia prima gestionale
+    ''' </summary>
+    Public Property QuantitaMateriaPrima As Decimal
+
 
 End Class

@@ -521,12 +521,13 @@ Public Class FRMHHIDBC
 
     End Sub
 
+
     Public Overridable Sub AggiungiNodiFigli(
-                                                ByVal oNodoPadre As TreeNode,
-                                                ByVal strUidPadre As String,
-                                                ByVal dizFigli As Dictionary(Of String, List(Of HHDTO_movdis_row)),
-                                                ByVal hsPercorso As HashSet(Of String)
-                                            )
+    ByVal oNodoPadre As TreeNode,
+    ByVal strUidPadre As String,
+    ByVal dizFigli As Dictionary(Of String, List(Of HHDTO_movdis_row)),
+    ByVal hsPercorso As HashSet(Of String)
+)
 
         If Not dizFigli.ContainsKey(strUidPadre) Then Return
 
@@ -535,42 +536,82 @@ Public Class FRMHHIDBC
             Dim strUidFiglio As String = oRelazione.UID_Figlio
 
             If hsPercorso.Contains(strUidFiglio) Then
+
                 Throw New Exception(
-                    "Ciclo rilevato durante la costruzione del TreeView: " &
-                    strUidFiglio
-                )
+                "Ciclo rilevato durante la costruzione del TreeView: " &
+                strUidFiglio
+            )
+
             End If
 
-            ' Creo il nodo del componente.
+            ' --------------------------------------------------
+            ' Creo il nodo del componente originale DBCent
+            ' --------------------------------------------------
             Dim strTestoNodo As String =
-                                            CreaTestoNodo(oRelazione.oCodiceFiglio) &
-                                            " (Q.tà = " &
-                                            oRelazione.Quantita.ToString(
-                                                "G",
-                                                Globalization.CultureInfo.CurrentCulture
-                                            ) &
-                                            ")"
+            CreaTestoNodo(oRelazione.oCodiceFiglio) &
+            " (Q.tà PZ = " &
+            oRelazione.Quantita.ToString(
+                "G",
+                Globalization.CultureInfo.CurrentCulture
+            ) &
+            ")"
+
             Dim oNodoFiglio As New TreeNode(strTestoNodo)
 
-            ' Conservo la relazione associata a questa specifica occorrenza.
             oNodoFiglio.Tag = oRelazione
 
-            ' imposta immagine nodo
-            ImpostaImmagineNodo(oNodoFiglio, oRelazione.UID_Figlio)
+            ImpostaImmagineNodo(
+            oNodoFiglio,
+            oRelazione.UID_Figlio
+        )
 
             oNodoPadre.Nodes.Add(oNodoFiglio)
 
-            ' Scendo ulteriormente soltanto se non è l'ultimo livello.
+            ' --------------------------------------------------
+            ' Se esiste una MP gestionale la aggiungo
+            ' come ulteriore livello sotto la foglia
+            ' --------------------------------------------------
+            If oRelazione.oMateriaPrimaGestionale IsNot Nothing Then
+
+                Dim oMP As HHDTO_articolo =
+                oRelazione.oMateriaPrimaGestionale
+
+                Dim strTestoMP As String =
+                CreaTestoNodo(oMP) &
+                " (Q.tà KG = " &
+                oRelazione.QuantitaMateriaPrima.ToString(
+                    "G",
+                    Globalization.CultureInfo.CurrentCulture
+                ) &
+                ")"
+
+                Dim oNodoMP As New TreeNode(strTestoMP)
+
+                oNodoMP.Tag = oMP
+
+                ' La materia prima gestionale utilizza
+                ' direttamente l'immagine della materia prima.
+                oNodoMP.ImageIndex = 0
+                oNodoMP.SelectedImageIndex = 0
+
+                oNodoFiglio.Nodes.Add(oNodoMP)
+
+            End If
+
+            ' --------------------------------------------------
+            ' Continuo la ricostruzione originale
+            ' solo se il componente non è una foglia
+            ' --------------------------------------------------
             If Not oRelazione.UltimoLivello Then
 
                 hsPercorso.Add(strUidFiglio)
 
                 AggiungiNodiFigli(
-                    oNodoFiglio,
-                    strUidFiglio,
-                    dizFigli,
-                    hsPercorso
-                )
+                oNodoFiglio,
+                strUidFiglio,
+                dizFigli,
+                hsPercorso
+            )
 
                 hsPercorso.Remove(strUidFiglio)
 
@@ -579,6 +620,7 @@ Public Class FRMHHIDBC
         Next
 
     End Sub
+
 
     Public Overridable Function CreaTestoNodo(ByVal oArticolo As HHDTO_articolo) As String
 
@@ -620,39 +662,88 @@ Public Class FRMHHIDBC
     ''' Aggiornamento immagine dei nodi 
     ''' </summary>
     ''' <param name="oNodo"></param>
-    Public Overridable Sub AggiornaImmagineNodo(ByVal oNodo As TreeNode)
+    Public Overridable Sub AggiornaImmagineNodo(
+    ByVal oNodo As TreeNode
+)
 
         Try
 
             If oNodo Is Nothing Then Return
-            Dim strUID As String = ""
+
+            ' --------------------------------------------------
+            ' Materia prima aggiunta dal gestionale
+            ' --------------------------------------------------
             If TypeOf oNodo.Tag Is HHDTO_articolo Then
-                strUID = DirectCast(oNodo.Tag, HHDTO_articolo).BOM_UID
+
+                Dim oArticolo As HHDTO_articolo =
+                DirectCast(oNodo.Tag, HHDTO_articolo)
+
+                If oArticolo.IsMateriaPrimaGestionale Then
+
+                    oNodo.ImageIndex = 0
+                    oNodo.SelectedImageIndex = 0
+
+                    Return
+
+                End If
+
+            End If
+
+            ' --------------------------------------------------
+            ' Recupero UID articolo originale
+            ' --------------------------------------------------
+            Dim strUID As String = ""
+
+            If TypeOf oNodo.Tag Is HHDTO_articolo Then
+
+                strUID =
+                DirectCast(oNodo.Tag, HHDTO_articolo).BOM_UID
+
             ElseIf TypeOf oNodo.Tag Is HHDTO_movdis_row Then
-                strUID = DirectCast(oNodo.Tag, HHDTO_movdis_row).UID_Figlio
+
+                strUID =
+                DirectCast(oNodo.Tag, HHDTO_movdis_row).UID_Figlio
 
             End If
 
             Dim tipo As HH_TipoComponente
-            If Not oCleIdbc.TryGetTipoComponente(strUID, tipo) Then Return
+
+            If Not oCleIdbc.TryGetTipoComponente(
+            strUID,
+            tipo
+        ) Then
+                Return
+            End If
 
             Select Case tipo
+
                 Case HH_TipoComponente.PF, HH_TipoComponente.SL
+
                     If oNodo.IsExpanded Then
+
                         oNodo.ImageIndex = 2
                         oNodo.SelectedImageIndex = 2
+
                     Else
+
                         oNodo.ImageIndex = 1
                         oNodo.SelectedImageIndex = 1
+
                     End If
+
                 Case HH_TipoComponente.MP
+
                     oNodo.ImageIndex = 0
                     oNodo.SelectedImageIndex = 0
+
             End Select
 
         Catch ex As Exception
+
             CLN__STD.GestErr(ex, Me, oApp.InfoError)
+
         End Try
+
     End Sub
 #End Region
 

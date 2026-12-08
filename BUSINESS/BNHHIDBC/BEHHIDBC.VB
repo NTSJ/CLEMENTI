@@ -1,6 +1,7 @@
 Imports System.Data
 Imports System.Linq
 Imports NTSInformatica.CLN__STD
+Imports System.Globalization
 
 <Serializable()>
 Public Class CLEHHIDBC
@@ -13,6 +14,9 @@ Public Class CLEHHIDBC
 
     ' Elenco oggetti che rappresentano le distinte base
     Public olsDistinteBase As New List(Of HHDTO_distbas)
+
+    ' Elenco anomalie riscontrate durante l'integrazione delle MP
+    Public olsErroriImportazione As New List(Of String)
 
     ' dizionario dei tipi componente (PF, SL, MP)
     Private dizTipiComponenti As New Dictionary(Of String, HH_TipoComponente)(StringComparer.OrdinalIgnoreCase
@@ -92,9 +96,11 @@ Public Class CLEHHIDBC
         ' Dim dttFigli As DataTable = Nothing
         Dim dttArticoli As DataTable = Nothing ' BOMDB_DOC
         Dim ds As New DataSet
+        Dim dttConfigurazioniMP As DataTable = Nothing
 
         Try
             olsDistinteBase.Clear()
+            olsErroriImportazione.Clear()
             dizTipiComponenti.Clear()
 
             ' leggo l'intera tabella BOMDB_LINK e BOMDB_DOC
@@ -107,6 +113,30 @@ Public Class CLEHHIDBC
                 ThrowRemoteEvent(New NTSEventArgs("", "Tabelle BOMDB_LINK o BOMDB_DOC non disponibili."))
             End If
 
+            ' --------------------------------------------------
+            ' Leggo le configurazioni delle materie prime
+            ' --------------------------------------------------
+            dttConfigurazioniMP =
+            oCldIdbc.LeggiConfigurazioniMP(strDittaCorrente)
+
+            If dttConfigurazioniMP.Rows.Count = 0 Then
+                olsErroriImportazione.Add(
+                    "ATTENZIONE: nessuna configurazione materia prima " &
+                    "presente per la ditta " & strDittaCorrente
+            )
+
+            End If
+
+            If dttConfigurazioniMP Is Nothing Then
+                Throw New Exception(
+                "Impossibile leggere le configurazioni delle materie prime."
+            )
+            End If
+
+
+            ' --------------------------------------------------
+            ' Creo gli indici
+            ' --------------------------------------------------
             ' Ricostruisce la classificazione dei componenti
             ' sulla base delle relazioni esportate da DBCent.
             CreaIndiceTipiComponenti(dttLink)
@@ -119,7 +149,9 @@ Public Class CLEHHIDBC
             'Dim dttPadre As DataTable = dttLink.Select("BOM_ORDER=BOM_PARENT and BOM_ORDER='BCLM0000005967'").
             '                                CopyToDataTable().DefaultView.ToTable(True, {"BOM_ORDER", "BOM_PARENT", "CODE", "DESC1"})
 
-            ' Individuo tutte le distinte radice.
+            ' --------------------------------------------------
+            ' Individuo le distinte radice
+            ' --------------------------------------------------
             ' Una radice è identificata da BOM_ORDER = BOM_PARENT.
             Dim hsDistinte As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
             Dim lstCodiciDistinte As New List(Of String)
@@ -140,37 +172,9 @@ Public Class CLEHHIDBC
             Next
 
 
-
-            '' per ogni codice padre creo un oggetto che rappresenta 
-            '' la distinta base con tutte le relazioni PADRE-FIGLIO e relativa
-            '' anagrafiche articolo del padre e del figlio
-            'For Each dtr As DataRow In dttPadre.Rows
-
-            '    Dim strCodicePF As String = dtr!BOM_ORDER.ToString
-
-            '    dttFigli = Nothing
-            '    Dim righe() As DataRow = dttLink.Select($"BOM_ORDER={CStrSQL(strCodicePF)}")
-
-            '    If righe.Length > 0 Then
-            '        dttFigli = righe.CopyToDataTable()
-            '    End If
-
-            '    ' Creo la distinta del prodotto finito. HHDTO_distbas contiene l'oggetto movdis
-            '    ' di tipo List (of HHDTO_movdis_row) e HHDTO_articolo per le anagrafiche articolo
-            '    Dim oDistinta As New HHDTO_distbas With {.strCoddb = strCodicePF}
-
-            '    ' Avvio la lettura ricorsiva dalla radice
-            '    LeggiRicorsivanenteDistinte(
-            '        dttFigli,
-            '        strCodicePF,
-            '        oDistinta.oMovdis,
-            '        dizArticoli,
-            '        1)
-
-            '    olsDistinteBase.Add(oDistinta)
-
-            'Next
-
+            ' --------------------------------------------------
+            ' Ricostruisco ogni distinta
+            ' --------------------------------------------------
             ' Creo una distinta per ogni BOM_ORDER individuato.
             For Each strCodiceDistinta As String In lstCodiciDistinte
 
@@ -202,6 +206,12 @@ Public Class CLEHHIDBC
                     dizArticoli,
                     1
                 )
+
+                ' Integrazione delle materie prime gestionali
+                IntegraMateriePrime(
+                oDistinta,
+                dttConfigurazioniMP
+            )
 
                 olsDistinteBase.Add(oDistinta)
 
@@ -437,7 +447,13 @@ Public Class CLEHHIDBC
                     .BOM_UID = strUID,
                     .CODE = Convert.ToString(dr!CODE),
                     .DESC1 = Convert.ToString(dr!DESC1),
-                    .UM = "NR"
+                    .UM = "NR",
+                    .MATERIAL = Convert.ToString(dr("MATERIAL")).Trim(),
+                    .DESC3 = Convert.ToString(dr("DESC3")).Trim(),
+                    .DESC4 = Convert.ToString(dr("DESC4")).Trim(),
+                    .DESC5 = Convert.ToString(dr("DESC5")).Trim(),
+                    .CODE_CLASS_1 = Convert.ToString(dr("CODE_CLASS_1")).Trim(),
+                    .WEIGHT = LeggiPeso(dr("WEIGHT"))
                 }
 
             dizArticoli.Add(strUID, oArticolo)
@@ -486,6 +502,166 @@ Public Class CLEHHIDBC
 
     End Function
 
+
+    ''' <summary>
+    ''' Converte un valore in Decimal gestendo
+    ''' sia il formato italiano che quello internazionale.
+    ''' </summary>
+
+    ''' <summary>
+    ''' Converte un valore in Decimal gestendo
+    ''' correttamente i separatori decimali italiani
+    ''' e internazionali.
+    ''' </summary>
+    Public Overridable Function TryLeggiDecimale(
+    ByVal valore As Object,
+    ByRef risultato As Decimal
+) As Boolean
+
+        risultato = 0D
+
+        If valore Is Nothing OrElse IsDBNull(valore) Then
+            Return False
+        End If
+
+        Try
+
+            ' Se il valore è già numerico non serve
+            ' effettuare alcuna normalizzazione.
+            If Not TypeOf valore Is String Then
+
+                risultato = Convert.ToDecimal(
+                valore,
+                CultureInfo.InvariantCulture
+            )
+
+                Return True
+
+            End If
+
+            Dim strValore As String =
+            Convert.ToString(valore).Trim()
+
+            If strValore = "" Then Return False
+
+            ' Elimino eventuali spazi interni.
+            strValore = strValore.Replace(" ", "")
+            strValore = strValore.Replace(
+            ChrW(160),
+            ""
+        )
+
+            Dim intPosVirgola As Integer =
+            strValore.LastIndexOf(",")
+
+            Dim intPosPunto As Integer =
+            strValore.LastIndexOf(".")
+
+            ' Se sono presenti entrambi i separatori,
+            ' considero decimale quello più a destra.
+            If intPosVirgola >= 0 AndAlso intPosPunto >= 0 Then
+
+                If intPosVirgola > intPosPunto Then
+
+                    ' Esempio: 1.234,56
+                    strValore = strValore.Replace(".", "")
+                    strValore = strValore.Replace(",", ".")
+
+                Else
+
+                    ' Esempio: 1,234.56
+                    strValore = strValore.Replace(",", "")
+
+                End If
+
+            ElseIf intPosVirgola >= 0 Then
+
+                ' Esempio: 3,00
+                strValore = strValore.Replace(",", ".")
+
+            End If
+
+            Return Decimal.TryParse(
+            strValore,
+            NumberStyles.AllowLeadingSign Or
+            NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture,
+            risultato
+        )
+
+        Catch ex As Exception
+
+            CLN__STD.GestErr(ex, Me, oApp.InfoError)
+            Return False
+
+        End Try
+
+    End Function
+
+
+
+    ''' <summary>
+    ''' Costruisce la chiave univoca materiale + spessore.
+    ''' </summary>
+    Private Function CreaChiaveMateriaPrima(
+                                                ByVal materiale As Object,
+                                                ByVal spessore As Object
+                                            ) As String
+
+        Dim strMateriale As String =
+        NormalizzaMateriale(materiale)
+
+        Dim decSpessore As Decimal
+
+        If strMateriale = "" Then Return ""
+
+        If Not TryLeggiDecimale(spessore, decSpessore) Then
+            Return ""
+        End If
+
+        ' Rimuove gli zeri decimali non significativi.
+        decSpessore = Decimal.Parse(
+        decSpessore.ToString(
+            "G29",
+            CultureInfo.InvariantCulture
+        ),
+        CultureInfo.InvariantCulture
+    )
+
+        Return strMateriale & "|" &
+           decSpessore.ToString(
+               "G29",
+               CultureInfo.InvariantCulture
+           )
+
+    End Function
+
+
+    Private Function NormalizzaMateriale(ByVal valore As Object) As String
+
+        If valore Is Nothing OrElse IsDBNull(valore) Then
+            Return ""
+        End If
+
+        Dim risultato As String = Convert.ToString(valore)
+
+        ' Uniforma gli spazi, compresi quelli non separabili.
+        risultato = risultato.Replace(ChrW(160), " ")
+
+        ' Elimina gli spazi iniziali e finali.
+        risultato = risultato.Trim()
+
+        ' Uniforma maiuscole e minuscole.
+        risultato = risultato.ToUpperInvariant()
+
+        Return risultato
+
+    End Function
+
+
+
+
+
     ''' <summary>
     ''' Creazione indice componenti
     ''' </summary>
@@ -529,4 +705,299 @@ Public Class CLEHHIDBC
         dizTipiComponenti = dizNuovo
 
     End Sub
+
+
+    ''' <summary>
+    ''' Integra le materie prime gestionali
+    ''' sotto le foglie classificate LAMIERA.
+    ''' </summary>
+
+    ''' <summary>
+    ''' Integra le materie prime gestionali
+    ''' sotto le foglie classificate LAMIERA.
+    ''' </summary>
+    Public Overridable Sub IntegraMateriePrime(
+        ByVal oDistinta As HHDTO_distbas,
+        ByVal dttConfigurazioniMP As DataTable
+    )
+
+        Try
+
+            ' --------------------------------------------------
+            ' Creo l'indice delle configurazioni
+            ' --------------------------------------------------
+            Dim dizConfigurazioni As New Dictionary(
+                Of String, List(Of DataRow)
+            )(StringComparer.OrdinalIgnoreCase)
+
+            For Each dr As DataRow In dttConfigurazioniMP.Rows
+
+                Dim strMateriale As String =
+                    Convert.ToString(dr("tb_materiale")).Trim()
+
+                Dim decSpessore As Decimal
+
+                If strMateriale = "" Then Continue For
+
+                If Not TryLeggiDecimale(
+                    dr("tb_spessore"),
+                    decSpessore
+                ) Then
+                    Continue For
+                End If
+
+                Dim strChiave As String =
+                    CreaChiaveMateriaPrima(
+                        strMateriale,
+                        decSpessore
+                    )
+
+                If Not dizConfigurazioni.ContainsKey(strChiave) Then
+
+                    dizConfigurazioni.Add(
+                        strChiave,
+                        New List(Of DataRow)
+                    )
+
+                End If
+
+                dizConfigurazioni(strChiave).Add(dr)
+
+            Next
+
+            ' --------------------------------------------------
+            ' Esamino le relazioni della distinta
+            ' --------------------------------------------------
+            For Each oRelazione As HHDTO_movdis_row In oDistinta.oMovdis
+
+                ' Considero esclusivamente le foglie DBCent
+                If Not oRelazione.UltimoLivello Then Continue For
+
+                Dim oArticolo As HHDTO_articolo =
+                    oRelazione.oCodiceFiglio
+
+                If oArticolo Is Nothing Then Continue For
+
+                ' --------------------------------------------------
+                ' Verifico la classificazione LAMIERA
+                ' --------------------------------------------------
+                If Not String.Equals(
+                    Convert.ToString(oArticolo.CODE_CLASS_1).Trim(),
+                    "LAMIERA",
+                    StringComparison.OrdinalIgnoreCase
+                ) Then
+
+                    Continue For
+
+                End If
+
+                ' La foglia LAMIERA viene classificata come SL
+                If dizTipiComponenti.ContainsKey(oArticolo.BOM_UID) Then
+
+                    dizTipiComponenti(oArticolo.BOM_UID) =
+                        HH_TipoComponente.SL
+
+                End If
+
+                ' --------------------------------------------------
+                ' Verifico il materiale
+                ' --------------------------------------------------
+                Dim strMateriale As String =
+                    Convert.ToString(oArticolo.MATERIAL).Trim()
+
+                If strMateriale = "" Then
+
+                    olsErroriImportazione.Add(
+                        "Materiale DBCent non valorizzato per articolo: " &
+                        oArticolo.CODE
+                    )
+
+                    Continue For
+
+                End If
+
+                ' --------------------------------------------------
+                ' Normalizzo lo spessore
+                ' --------------------------------------------------
+                Dim decSpessore As Decimal
+
+                If Not TryLeggiDecimale(
+                    oArticolo.DESC3,
+                    decSpessore
+                ) Then
+
+                    olsErroriImportazione.Add(
+                        "Spessore non valido per articolo DBCent: " &
+                        oArticolo.CODE &
+                        " - MATERIAL: " & strMateriale &
+                        " - DESC3: " & oArticolo.DESC3
+                    )
+
+                    Continue For
+
+                End If
+
+                ' --------------------------------------------------
+                ' Cerco la configurazione
+                ' --------------------------------------------------
+                Dim strChiave As String =
+                    CreaChiaveMateriaPrima(
+                        strMateriale,
+                        decSpessore
+                    )
+
+                Dim lstConfigurazioni As List(Of DataRow) = Nothing
+
+                If Not dizConfigurazioni.TryGetValue(
+                    strChiave,
+                    lstConfigurazioni
+                ) Then
+
+                    olsErroriImportazione.Add(
+                        "Materia prima non configurata per articolo: " &
+                        oArticolo.CODE &
+                        " - MATERIAL: " & strMateriale &
+                        " - SPESSORE: " & decSpessore.ToString(
+                            "G",
+                            CultureInfo.InvariantCulture
+                        )
+                    )
+
+                    Continue For
+
+                End If
+
+                ' --------------------------------------------------
+                ' Verifico eventuali configurazioni duplicate
+                ' --------------------------------------------------
+                If lstConfigurazioni.Count <> 1 Then
+
+                    olsErroriImportazione.Add(
+                        "Configurazione materia prima ambigua per articolo: " &
+                        oArticolo.CODE &
+                        " - MATERIAL: " & strMateriale &
+                        " - SPESSORE: " & decSpessore.ToString(
+                            "G",
+                            CultureInfo.InvariantCulture
+                        )
+                    )
+
+                    Continue For
+
+                End If
+
+                Dim drConfigurazione As DataRow =
+                    lstConfigurazioni(0)
+
+                ' --------------------------------------------------
+                ' Recupero il codice e la descrizione MP
+                ' --------------------------------------------------
+                Dim strCodiceMP As String =
+                    Convert.ToString(
+                        drConfigurazione("tb_codart")
+                    ).Trim()
+
+                Dim strDescrizioneMP As String =
+                    Convert.ToString(
+                        drConfigurazione("xx_desart")
+                    ).Trim()
+
+                If strCodiceMP = "" Then
+
+                    olsErroriImportazione.Add(
+                        "Codice materia prima mancante nella configurazione: " &
+                        oArticolo.CODE
+                    )
+
+                    Continue For
+
+                End If
+
+                If strDescrizioneMP = "" Then
+                    strDescrizioneMP = strCodiceMP
+                End If
+
+                ' --------------------------------------------------
+                ' Creo l'anagrafica della materia prima gestionale
+                ' --------------------------------------------------
+                Dim oMateriaPrima As New HHDTO_articolo With {
+                    .BOM_UID = "MPGEST_" & oArticolo.BOM_UID,
+                    .CODE = strCodiceMP,
+                    .DESC1 = strDescrizioneMP,
+                    .UM = "KG",
+                    .IsMateriaPrimaGestionale = True
+                }
+
+                ' --------------------------------------------------
+                ' Associo la materia prima alla relazione originale
+                ' --------------------------------------------------
+                oRelazione.oMateriaPrimaGestionale = oMateriaPrima
+
+                ' Quantità esattamente uguale a BOMDB_DOC.WEIGHT
+                oRelazione.QuantitaMateriaPrima = oArticolo.WEIGHT
+
+            Next
+
+        Catch ex As Exception
+
+            CLN__STD.GestErr(ex, Me, oApp.InfoError)
+
+        End Try
+
+    End Sub
+
+
+
+    Private Function LeggiPeso(ByVal valore As Object) As Decimal
+
+        If valore Is Nothing OrElse IsDBNull(valore) Then
+            Return 0D
+        End If
+
+        ' Se il dato è già numerico, non effettuare
+        ' conversioni tramite stringa.
+        If Not TypeOf valore Is String Then
+
+            Return Convert.ToDecimal(
+            valore,
+            CultureInfo.InvariantCulture
+        )
+
+        End If
+
+        Dim strValore As String =
+        Convert.ToString(valore).Trim()
+
+        If strValore = "" Then Return 0D
+
+        strValore = strValore.Replace(ChrW(160), "")
+        strValore = strValore.Replace(" ", "")
+
+        ' WEIGHT proveniente da DBCent:
+        ' il punto è il separatore decimale.
+        strValore = strValore.Replace(",", ".")
+
+        Dim decRisultato As Decimal
+
+        If Not Decimal.TryParse(
+        strValore,
+        NumberStyles.AllowLeadingSign Or
+        NumberStyles.AllowDecimalPoint,
+        CultureInfo.InvariantCulture,
+        decRisultato
+    ) Then
+
+            Throw New FormatException(
+            "Valore WEIGHT non valido: " & strValore
+        )
+
+        End If
+
+        Return decRisultato
+
+    End Function
+
+
+
+
 End Class

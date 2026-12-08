@@ -123,6 +123,39 @@ Public Class CLDHHIDBC
         End Try
     End Function
 
+    ''' <summary>
+    ''' Legge le associazioni tra materiale/spessore DBCent
+    ''' e materia prima gestionale.
+    ''' </summary>
+    Public Overridable Function LeggiConfigurazioniMP(
+                                    ByVal strDitta As String
+                                ) As DataTable
+
+        Dim strSQL As String = ""
+
+        Try
+
+            strSQL = "SELECT " &
+                 "    HH_DBCENTMATERIEPRIME.tb_materiale, " &
+                 "    HH_DBCENTMATERIEPRIME.tb_spessore, " &
+                 "    HH_DBCENTMATERIEPRIME.tb_codart, " &
+                 "    ARTICO.ar_descr AS xx_desart " &
+                 "FROM HH_DBCENTMATERIEPRIME " &
+                 "LEFT JOIN ARTICO " &
+                 "    ON HH_DBCENTMATERIEPRIME.codditt = ARTICO.codditt " &
+                 "    AND HH_DBCENTMATERIEPRIME.tb_codart = ARTICO.ar_codart " &
+                 "WHERE HH_DBCENTMATERIEPRIME.codditt = " &
+                 CStrSQL(strDitta)
+
+            Return OpenRecordset(strSQL, CLE__APP.DBTIPO.DBAZI)
+
+        Catch ex As Exception
+            CLN__STD.GestErr(ex, Me, "")
+            Return Nothing
+        End Try
+
+    End Function
+
 
 
 #Region "Metodi per connessione\interrogazione database esterno"

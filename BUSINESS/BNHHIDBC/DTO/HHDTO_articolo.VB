@@ -9,5 +9,14 @@ Public Class HHDTO_articolo
     Public Property DESC1 As String
     Public Property UM As String
 
+    Public Property MATERIAL As String
+    Public Property DESC3 As String
+    Public Property DESC4 As String
+    Public Property DESC5 As String
+    Public Property CODE_CLASS_1 As String
+    Public Property WEIGHT As Decimal
+
+    ' Identifica un articolo MP aggiunto da gestionale
+    Public Property IsMateriaPrimaGestionale As Boolean
 
 End Class

@@ -103,6 +103,35 @@ Public Class CLEHHIDMP
         End Try
     End Sub
 
+    Public Overridable Sub BeforeColUpdate_tb_codart(ByVal sender As Object, ByVal e As DataColumnChangeEventArgs)
+
+        Dim dtt As New DataTable
+        Try
+            If Not oCldIdmp.ValCodiceDb(e.ProposedValue.ToString, strDittaCorrente, "ARTICO", "S", "", dtt) Then
+                ThrowRemoteEvent(New NTSEventArgs("", "Codice articolo non valido"))
+                e.ProposedValue = e.Row(e.Column.ColumnName)
+                Return
+            End If
+            If dtt.Rows.Count = 0 Then
+                ThrowRemoteEvent(New NTSEventArgs("", "Codice articolo non valido"))
+                e.ProposedValue = e.Row(e.Column.ColumnName)
+                Return
+
+            End If
+
+            e.Row!xx_desart = dtt.Rows(0)!ar_descr.ToString
+
+            If dtt.Rows(0)!ar_coddb.ToString.Trim <> "" Then
+                ThrowRemoteEvent(New NTSEventArgs(ThMsg.MSG_INFO, "Attenzione! il codice indicato ha una distint base. l'articolo dovrebbe essere una materia prima!"))
+            End If
+
+        Catch ex As Exception
+            CLN__STD.GestErr(ex, Me, "")
+        Finally
+            dtt.Dispose() : dtt = Nothing
+        End Try
+    End Sub
+
 
     Public Overrides Sub AfterColUpdate(ByVal sender As Object, ByVal e As DataColumnChangeEventArgs)
         Try
@@ -134,6 +163,9 @@ Public Class CLEHHIDMP
             '--------------------------------------------------------------
         End Try
     End Sub
+
+
+
 
     Public Overrides Function TestPreSalva() As Boolean
         'Eseguo i controlli necessari prima di fare il salvataggio della riga
