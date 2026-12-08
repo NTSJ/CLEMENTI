@@ -48,5 +48,12 @@ Public Class HHDTO_movdis_row
     ''' </summary>
     Public Property QuantitaMateriaPrima As Decimal
 
+    ''' <summary>
+    ''' Indica se l'associazione della materia prima gestionale
+    ''' per una foglia LAMIERA è stata completata correttamente.
+    ''' Viene utilizzato anche per determinare il colore del nodo TreeView.
+    ''' </summary>
+    Public Property AssociazioneMateriaPrimaRiuscita As Boolean
+
 
 End Class

@@ -1,4 +1,5 @@
 Imports System.Data
+Imports DevExpress.XtraBars
 Imports NTSInformatica.CLN__STD
 ' Imports System.Windows.Forms
 Public Class FRMHHIDBC
@@ -59,14 +60,21 @@ Public Class FRMHHIDBC
     Public WithEvents tlbMain As NTSInformatica.NTSBar
     Public WithEvents tlbZoom As NTSInformatica.NTSBarButtonItem
     Public WithEvents tlbStrumenti As NTSInformatica.NTSBarSubItem
+    Public WithEvents tlbEspandiTutto As NTSInformatica.NTSBarSubItem
+    Public WithEvents tlbCollassaTutto As NTSInformatica.NTSBarSubItem
     Public WithEvents tlbGuida As NTSInformatica.NTSBarButtonItem
     Public WithEvents tlbEsci As NTSInformatica.NTSBarButtonItem
-    Friend WithEvents tlbElabora As NTSBarButtonItem
-    Friend WithEvents trDiba As NTSTreeView
-    Friend WithEvents ImageList1 As ImageList
-    Friend WithEvents fmRisultati As NTSGroupBox
+    Public WithEvents tlbElabora As NTSBarButtonItem
+    Public WithEvents pnIdbc As NTSPanel
+    Public WithEvents fmRisultati As NTSGroupBox
+    Public WithEvents trDiba As NTSTreeView
     Friend WithEvents NtsSplitter1 As NTSSplitter
-    Public WithEvents pnIdbc As NTSInformatica.NTSPanel
+    Friend WithEvents pnRight As NTSPanel
+    Friend WithEvents fmInfo As NTSGroupBox
+    Friend WithEvents fmLegenda As NTSGroupBox
+    Friend WithEvents lbMpLamieraKO As NTSLabel
+    Friend WithEvents lbMpLamieraOK As NTSLabel
+    Public WithEvents ImageList1 As ImageList
 
 #End Region
 
@@ -104,6 +112,9 @@ Public Class FRMHHIDBC
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(FRMHHIDBC))
         Me.NtsBarManager1 = New NTSInformatica.NTSBarManager()
         Me.tlbMain = New NTSInformatica.NTSBar()
+        Me.tlbElabora = New NTSInformatica.NTSBarButtonItem()
+        Me.tlbEspandiTutto = New NTSInformatica.NTSBarSubItem()
+        Me.tlbCollassaTutto = New NTSInformatica.NTSBarSubItem()
         Me.tlbZoom = New NTSInformatica.NTSBarButtonItem()
         Me.tlbStrumenti = New NTSInformatica.NTSBarSubItem()
         Me.tlbGuida = New NTSInformatica.NTSBarButtonItem()
@@ -112,18 +123,27 @@ Public Class FRMHHIDBC
         Me.barDockControlBottom = New DevExpress.XtraBars.BarDockControl()
         Me.barDockControlLeft = New DevExpress.XtraBars.BarDockControl()
         Me.barDockControlRight = New DevExpress.XtraBars.BarDockControl()
-        Me.pnIdbc = New NTSInformatica.NTSPanel()
-        Me.tlbElabora = New NTSInformatica.NTSBarButtonItem()
-        Me.trDiba = New NTSInformatica.NTSTreeView()
         Me.ImageList1 = New System.Windows.Forms.ImageList(Me.components)
-        Me.fmRisultati = New NTSInformatica.NTSGroupBox()
+        Me.pnRight = New NTSInformatica.NTSPanel()
+        Me.fmInfo = New NTSInformatica.NTSGroupBox()
         Me.NtsSplitter1 = New NTSInformatica.NTSSplitter()
+        Me.pnIdbc = New NTSInformatica.NTSPanel()
+        Me.fmRisultati = New NTSInformatica.NTSGroupBox()
+        Me.trDiba = New NTSInformatica.NTSTreeView()
+        Me.fmLegenda = New NTSInformatica.NTSGroupBox()
+        Me.lbMpLamieraOK = New NTSInformatica.NTSLabel()
+        Me.lbMpLamieraKO = New NTSInformatica.NTSLabel()
         CType(Me.dttSmartArt, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NtsBarManager1, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.pnRight, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.pnRight.SuspendLayout()
+        CType(Me.fmInfo, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.pnIdbc, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.pnIdbc.SuspendLayout()
         CType(Me.fmRisultati, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.fmRisultati.SuspendLayout()
+        CType(Me.fmLegenda, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.fmLegenda.SuspendLayout()
         Me.SuspendLayout()
         '
         'NtsBarManager1
@@ -135,7 +155,7 @@ Public Class FRMHHIDBC
         Me.NtsBarManager1.DockControls.Add(Me.barDockControlLeft)
         Me.NtsBarManager1.DockControls.Add(Me.barDockControlRight)
         Me.NtsBarManager1.Form = Me
-        Me.NtsBarManager1.Items.AddRange(New DevExpress.XtraBars.BarItem() {Me.tlbZoom, Me.tlbStrumenti, Me.tlbGuida, Me.tlbEsci, Me.tlbElabora})
+        Me.NtsBarManager1.Items.AddRange(New DevExpress.XtraBars.BarItem() {Me.tlbZoom, Me.tlbStrumenti, Me.tlbGuida, Me.tlbEsci, Me.tlbElabora, Me.tlbEspandiTutto, Me.tlbCollassaTutto})
         Me.NtsBarManager1.MaxItemId = 17
         '
         'tlbMain
@@ -144,19 +164,39 @@ Public Class FRMHHIDBC
         Me.tlbMain.DockCol = 0
         Me.tlbMain.DockRow = 0
         Me.tlbMain.DockStyle = DevExpress.XtraBars.BarDockStyle.Top
-        Me.tlbMain.LinksPersistInfo.AddRange(New DevExpress.XtraBars.LinkPersistInfo() {New DevExpress.XtraBars.LinkPersistInfo(Me.tlbElabora), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbZoom, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbStrumenti, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbGuida, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbEsci)})
+        Me.tlbMain.LinksPersistInfo.AddRange(New DevExpress.XtraBars.LinkPersistInfo() {New DevExpress.XtraBars.LinkPersistInfo(Me.tlbElabora), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbEspandiTutto), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbCollassaTutto), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbZoom, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbStrumenti, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbGuida, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbEsci)})
         Me.tlbMain.OptionsBar.AllowQuickCustomization = False
         Me.tlbMain.OptionsBar.DisableClose = True
         Me.tlbMain.OptionsBar.DrawDragBorder = False
         Me.tlbMain.OptionsBar.UseWholeRow = True
         Me.tlbMain.Text = "tlbMain"
         '
+        'tlbElabora
+        '
+        Me.tlbElabora.Caption = "Elabora"
+        Me.tlbElabora.Id = 16
+        Me.tlbElabora.Name = "tlbElabora"
+        Me.tlbElabora.Visible = True
+        '
+        'tlbEspandiTutto
+        '
+        Me.tlbEspandiTutto.Caption = "Espandi"
+        Me.tlbEspandiTutto.Id = 17
+        Me.tlbEspandiTutto.Name = "tlbEspandiTutto"
+        Me.tlbEspandiTutto.Visible = True
+        '
+        'tlbCollassaTutto
+        '
+        Me.tlbCollassaTutto.Caption = "Collassa"
+        Me.tlbCollassaTutto.Id = 18
+        Me.tlbCollassaTutto.Name = "tlbCollassaTutto"
+        Me.tlbCollassaTutto.Visible = True
+        '
         'tlbZoom
         '
         Me.tlbZoom.Caption = "Zoom"
         Me.tlbZoom.Glyph = CType(resources.GetObject("tlbZoom.Glyph"), System.Drawing.Image)
         Me.tlbZoom.Id = 4
-        Me.tlbZoom.ItemShortcut = New DevExpress.XtraBars.BarShortcut(System.Windows.Forms.Keys.F5)
         Me.tlbZoom.Name = "tlbZoom"
         Me.tlbZoom.Visible = True
         '
@@ -191,57 +231,31 @@ Public Class FRMHHIDBC
         Me.barDockControlTop.Dock = System.Windows.Forms.DockStyle.Top
         Me.barDockControlTop.Location = New System.Drawing.Point(0, 0)
         Me.barDockControlTop.Manager = Me.NtsBarManager1
-        Me.barDockControlTop.Size = New System.Drawing.Size(684, 24)
+        Me.barDockControlTop.Size = New System.Drawing.Size(698, 0)
         '
         'barDockControlBottom
         '
         Me.barDockControlBottom.CausesValidation = False
         Me.barDockControlBottom.Dock = System.Windows.Forms.DockStyle.Bottom
-        Me.barDockControlBottom.Location = New System.Drawing.Point(0, 404)
+        Me.barDockControlBottom.Location = New System.Drawing.Point(0, 518)
         Me.barDockControlBottom.Manager = Me.NtsBarManager1
-        Me.barDockControlBottom.Size = New System.Drawing.Size(684, 0)
+        Me.barDockControlBottom.Size = New System.Drawing.Size(698, 0)
         '
         'barDockControlLeft
         '
         Me.barDockControlLeft.CausesValidation = False
         Me.barDockControlLeft.Dock = System.Windows.Forms.DockStyle.Left
-        Me.barDockControlLeft.Location = New System.Drawing.Point(0, 24)
+        Me.barDockControlLeft.Location = New System.Drawing.Point(0, 0)
         Me.barDockControlLeft.Manager = Me.NtsBarManager1
-        Me.barDockControlLeft.Size = New System.Drawing.Size(0, 380)
+        Me.barDockControlLeft.Size = New System.Drawing.Size(0, 518)
         '
         'barDockControlRight
         '
         Me.barDockControlRight.CausesValidation = False
         Me.barDockControlRight.Dock = System.Windows.Forms.DockStyle.Right
-        Me.barDockControlRight.Location = New System.Drawing.Point(684, 24)
+        Me.barDockControlRight.Location = New System.Drawing.Point(698, 0)
         Me.barDockControlRight.Manager = Me.NtsBarManager1
-        Me.barDockControlRight.Size = New System.Drawing.Size(0, 380)
-        '
-        'pnIdbc
-        '
-        Me.pnIdbc.Appearance.BackColor = System.Drawing.Color.Transparent
-        Me.pnIdbc.Appearance.Options.UseBackColor = True
-        Me.pnIdbc.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
-        Me.pnIdbc.Controls.Add(Me.fmRisultati)
-        Me.pnIdbc.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.pnIdbc.Location = New System.Drawing.Point(0, 24)
-        Me.pnIdbc.Name = "pnIdbc"
-        Me.pnIdbc.Size = New System.Drawing.Size(684, 380)
-        '
-        'tlbElabora
-        '
-        Me.tlbElabora.Caption = "Elabora"
-        Me.tlbElabora.Id = 16
-        Me.tlbElabora.Name = "tlbElabora"
-        Me.tlbElabora.Visible = True
-        '
-        'trDiba
-        '
-        Me.trDiba.Dock = System.Windows.Forms.DockStyle.Left
-        Me.trDiba.Location = New System.Drawing.Point(2, 23)
-        Me.trDiba.Name = "trDiba"
-        Me.trDiba.Size = New System.Drawing.Size(481, 355)
-        Me.trDiba.TabIndex = 0
+        Me.barDockControlRight.Size = New System.Drawing.Size(0, 518)
         '
         'ImageList1
         '
@@ -249,31 +263,108 @@ Public Class FRMHHIDBC
         Me.ImageList1.ImageSize = New System.Drawing.Size(16, 16)
         Me.ImageList1.TransparentColor = System.Drawing.Color.Transparent
         '
+        'pnRight
+        '
+        Me.pnRight.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
+        Me.pnRight.Controls.Add(Me.fmLegenda)
+        Me.pnRight.Controls.Add(Me.fmInfo)
+        Me.pnRight.Dock = System.Windows.Forms.DockStyle.Right
+        Me.pnRight.Location = New System.Drawing.Point(364, 0)
+        Me.pnRight.Name = "pnRight"
+        Me.pnRight.Size = New System.Drawing.Size(332, 518)
+        '
+        'fmInfo
+        '
+        Me.fmInfo.AllowDrop = True
+        Me.fmInfo.Appearance.BackColor = System.Drawing.Color.Transparent
+        Me.fmInfo.Appearance.Options.UseBackColor = True
+        Me.fmInfo.Dock = System.Windows.Forms.DockStyle.Bottom
+        Me.fmInfo.Location = New System.Drawing.Point(0, 120)
+        Me.fmInfo.Name = "fmInfo"
+        Me.fmInfo.Size = New System.Drawing.Size(332, 400)
+        Me.fmInfo.Text = "INFO"
+        '
+        'NtsSplitter1
+        '
+        Me.NtsSplitter1.Dock = System.Windows.Forms.DockStyle.Right
+        Me.NtsSplitter1.Location = New System.Drawing.Point(363, 0)
+        Me.NtsSplitter1.Name = "NtsSplitter1"
+        Me.NtsSplitter1.Size = New System.Drawing.Size(3, 518)
+        Me.NtsSplitter1.TabIndex = 8
+        Me.NtsSplitter1.TabStop = False
+        '
+        'pnIdbc
+        '
+        Me.pnIdbc.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
+        Me.pnIdbc.Controls.Add(Me.fmRisultati)
+        Me.pnIdbc.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.pnIdbc.Location = New System.Drawing.Point(0, 0)
+        Me.pnIdbc.Name = "pnIdbc"
+        Me.pnIdbc.Size = New System.Drawing.Size(363, 518)
+        '
         'fmRisultati
         '
         Me.fmRisultati.AllowDrop = True
         Me.fmRisultati.Appearance.BackColor = System.Drawing.Color.Transparent
         Me.fmRisultati.Appearance.Options.UseBackColor = True
-        Me.fmRisultati.Controls.Add(Me.NtsSplitter1)
         Me.fmRisultati.Controls.Add(Me.trDiba)
         Me.fmRisultati.Dock = System.Windows.Forms.DockStyle.Fill
         Me.fmRisultati.Location = New System.Drawing.Point(0, 0)
         Me.fmRisultati.Name = "fmRisultati"
-        Me.fmRisultati.Size = New System.Drawing.Size(684, 380)
-        Me.fmRisultati.Text = "RISULTATO IMPORTAZIONE DISTINTE BASE"
+        Me.fmRisultati.Size = New System.Drawing.Size(363, 518)
+        Me.fmRisultati.Text = "RISULTATI ELABORAZIONE"
         '
-        'NtsSplitter1
+        'trDiba
         '
-        Me.NtsSplitter1.Location = New System.Drawing.Point(483, 23)
-        Me.NtsSplitter1.Name = "NtsSplitter1"
-        Me.NtsSplitter1.Size = New System.Drawing.Size(3, 355)
-        Me.NtsSplitter1.TabIndex = 1
-        Me.NtsSplitter1.TabStop = False
+        Me.trDiba.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.trDiba.Location = New System.Drawing.Point(2, 23)
+        Me.trDiba.Name = "trDiba"
+        Me.trDiba.Size = New System.Drawing.Size(359, 493)
+        Me.trDiba.TabIndex = 0
+        '
+        'fmLegenda
+        '
+        Me.fmLegenda.AllowDrop = True
+        Me.fmLegenda.Appearance.BackColor = System.Drawing.Color.Transparent
+        Me.fmLegenda.Appearance.Options.UseBackColor = True
+        Me.fmLegenda.Controls.Add(Me.lbMpLamieraKO)
+        Me.fmLegenda.Controls.Add(Me.lbMpLamieraOK)
+        Me.fmLegenda.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.fmLegenda.Location = New System.Drawing.Point(0, 0)
+        Me.fmLegenda.Name = "fmLegenda"
+        Me.fmLegenda.Size = New System.Drawing.Size(332, 118)
+        Me.fmLegenda.Text = "LEGENDA COLORI"
+        '
+        'lbMpLamieraOK
+        '
+        Me.lbMpLamieraOK.AutoEllipsis = True
+        Me.lbMpLamieraOK.BackColor = System.Drawing.Color.Transparent
+        Me.lbMpLamieraOK.ForeColor = System.Drawing.Color.ForestGreen
+        Me.lbMpLamieraOK.Location = New System.Drawing.Point(4, 24)
+        Me.lbMpLamieraOK.Name = "lbMpLamieraOK"
+        Me.lbMpLamieraOK.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
+        Me.lbMpLamieraOK.Size = New System.Drawing.Size(316, 20)
+        Me.lbMpLamieraOK.Text = "Materia prima LAMIERA trovata"
+        Me.lbMpLamieraOK.UseMnemonic = False
+        '
+        'lbMpLamieraKO
+        '
+        Me.lbMpLamieraKO.AutoEllipsis = True
+        Me.lbMpLamieraKO.BackColor = System.Drawing.Color.Transparent
+        Me.lbMpLamieraKO.ForeColor = System.Drawing.Color.Red
+        Me.lbMpLamieraKO.Location = New System.Drawing.Point(4, 48)
+        Me.lbMpLamieraKO.Name = "lbMpLamieraKO"
+        Me.lbMpLamieraKO.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
+        Me.lbMpLamieraKO.Size = New System.Drawing.Size(316, 20)
+        Me.lbMpLamieraKO.Text = "Materia prima LAMIERA non trovata"
+        Me.lbMpLamieraKO.UseMnemonic = False
         '
         'FRMHHIDBC
         '
-        Me.ClientSize = New System.Drawing.Size(684, 404)
+        Me.ClientSize = New System.Drawing.Size(698, 518)
         Me.Controls.Add(Me.pnIdbc)
+        Me.Controls.Add(Me.NtsSplitter1)
+        Me.Controls.Add(Me.pnRight)
         Me.Controls.Add(Me.barDockControlLeft)
         Me.Controls.Add(Me.barDockControlRight)
         Me.Controls.Add(Me.barDockControlBottom)
@@ -283,10 +374,15 @@ Public Class FRMHHIDBC
         Me.Text = "IMPORT DISTINTE BASE DA DBCENT"
         CType(Me.dttSmartArt, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.NtsBarManager1, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.pnRight, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.pnRight.ResumeLayout(False)
+        CType(Me.fmInfo, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.pnIdbc, System.ComponentModel.ISupportInitialize).EndInit()
         Me.pnIdbc.ResumeLayout(False)
         CType(Me.fmRisultati, System.ComponentModel.ISupportInitialize).EndInit()
         Me.fmRisultati.ResumeLayout(False)
+        CType(Me.fmLegenda, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.fmLegenda.ResumeLayout(False)
         Me.ResumeLayout(False)
         Me.PerformLayout()
 
@@ -328,7 +424,7 @@ Public Class FRMHHIDBC
 
 
 #Region "Eventi"
-    Public Overridable Sub trDiba_AfterExpand(ByVal sender As Object, ByVal e As TreeViewEventArgs) Handles trDiba.AfterExpand
+    Public Overridable Sub trDiba_AfterExpand(ByVal sender As Object, ByVal e As TreeViewEventArgs)
 
         Try
             AggiornaImmagineNodo(e.Node)
@@ -340,7 +436,7 @@ Public Class FRMHHIDBC
 
     End Sub
 
-    Public Overridable Sub trDiba_AfterCollapse(ByVal sender As Object, ByVal e As TreeViewEventArgs) Handles trDiba.AfterCollapse
+    Public Overridable Sub trDiba_AfterCollapse(ByVal sender As Object, ByVal e As TreeViewEventArgs)
         Try
             AggiornaImmagineNodo(e.Node)
             trDiba.SelectedNode = e.Node
@@ -349,7 +445,7 @@ Public Class FRMHHIDBC
         End Try
     End Sub
 
-    Public Overridable Sub trDiba_AfterSelect(ByVal sender As System.Object, ByVal e As System.Windows.Forms.TreeViewEventArgs) Handles trDiba.AfterSelect
+    Public Overridable Sub trDiba_AfterSelect(ByVal sender As System.Object, ByVal e As System.Windows.Forms.TreeViewEventArgs)
         AggiornaImmagineNodo(e.Node)
     End Sub
 
@@ -367,6 +463,9 @@ Public Class FRMHHIDBC
                 tlbGuida.GlyphPath = (oApp.ChildImageDir & "\help.png")
                 tlbEsci.GlyphPath = (oApp.ChildImageDir & "\exit.png")
                 tlbElabora.GlyphPath = (oApp.ChildImageDir & "\elabora.png")
+                tlbEspandiTutto.GlyphPath = (oApp.ChildImageDir & "\BSOR.PNG")
+                tlbCollassaTutto.GlyphPath = (oApp.ChildImageDir & "\TESTATA.PNG")
+
             Catch ex As Exception
                 'Non gestisco l'errore: 
                 'se non c'è una immagine prendo quella a design
@@ -560,10 +659,24 @@ Public Class FRMHHIDBC
 
             oNodoFiglio.Tag = oRelazione
 
-            ImpostaImmagineNodo(
-            oNodoFiglio,
-            oRelazione.UID_Figlio
-        )
+            ImpostaImmagineNodo(oNodoFiglio,
+                                oRelazione.UID_Figlio
+                                )
+
+            ' --------------------------------------------------
+            ' Colorazione foglie LAMIERA
+            ' --------------------------------------------------
+            If oRelazione.UltimoLivello AndAlso
+               oRelazione.oCodiceFiglio IsNot Nothing AndAlso
+               String.Equals(Convert.ToString(oRelazione.oCodiceFiglio.CODE_CLASS_1).Trim(), "LAMIERA", StringComparison.OrdinalIgnoreCase) Then
+
+                If oRelazione.AssociazioneMateriaPrimaRiuscita Then
+                    oNodoFiglio.ForeColor = System.Drawing.Color.Green
+                Else
+                    oNodoFiglio.ForeColor = System.Drawing.Color.Red
+                End If
+
+            End If
 
             oNodoPadre.Nodes.Add(oNodoFiglio)
 
@@ -744,6 +857,22 @@ Public Class FRMHHIDBC
 
         End Try
 
+    End Sub
+
+    Public Overridable Sub tlbEspandiTutto_ItemClick(sender As Object, e As ItemClickEventArgs) Handles tlbEspandiTutto.ItemClick
+        Try
+            trDiba.ExpandAll()
+        Catch ex As Exception
+            CLN__STD.GestErr(ex, Me, oApp.InfoError)
+        End Try
+    End Sub
+
+    Public Overridable Sub tlbCollassaTutto_ItemClick(sender As Object, e As ItemClickEventArgs) Handles tlbCollassaTutto.ItemClick
+        Try
+            trDiba.CollapseAll()
+        Catch ex As Exception
+            CLN__STD.GestErr(ex, Me, oApp.InfoError)
+        End Try
     End Sub
 #End Region
 

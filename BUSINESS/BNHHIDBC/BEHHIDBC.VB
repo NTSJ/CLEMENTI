@@ -711,11 +711,6 @@ Public Class CLEHHIDBC
     ''' Integra le materie prime gestionali
     ''' sotto le foglie classificate LAMIERA.
     ''' </summary>
-
-    ''' <summary>
-    ''' Integra le materie prime gestionali
-    ''' sotto le foglie classificate LAMIERA.
-    ''' </summary>
     Public Overridable Sub IntegraMateriePrime(
         ByVal oDistinta As HHDTO_distbas,
         ByVal dttConfigurazioniMP As DataTable
@@ -790,6 +785,11 @@ Public Class CLEHHIDBC
                     Continue For
 
                 End If
+
+                ' Per impostazione predefinita considero fallita
+                ' l'associazione. Diventerà True solo al termine
+                ' positivo di tutti i controlli e della creazione MP.
+                oRelazione.AssociazioneMateriaPrimaRiuscita = False
 
                 ' La foglia LAMIERA viene classificata come SL
                 If dizTipiComponenti.ContainsKey(oArticolo.BOM_UID) Then
@@ -935,6 +935,9 @@ Public Class CLEHHIDBC
 
                 ' Quantità esattamente uguale a BOMDB_DOC.WEIGHT
                 oRelazione.QuantitaMateriaPrima = oArticolo.WEIGHT
+
+                ' Associazione completata correttamente.
+                oRelazione.AssociazioneMateriaPrimaRiuscita = True
 
             Next
 
