@@ -19,8 +19,29 @@ Public Class CLEHHIDBC
     Public olsErroriImportazione As New List(Of String)
 
     ' dizionario dei tipi componente (PF, SL, MP)
-    Private dizTipiComponenti As New Dictionary(Of String, HH_TipoComponente)(StringComparer.OrdinalIgnoreCase
-)
+    Private dizTipiComponenti As New Dictionary(Of String, HH_TipoComponente)(StringComparer.OrdinalIgnoreCase)
+
+
+    ' Elenco delle distinte normalizzate per ERP
+    Public olsDistinteERP As New List(Of HHDTO_distinteERP)
+
+    ' Data inizio validità richiesta all'avvio dell'importazione
+    Public Property DataInizioValiditaImportazione As Date?
+
+
+    Private _oCleGent As CLE__GENT
+    Public Property oCleGent() As CLE__GENT
+        Get
+            If _oCleGent Is Nothing Then
+                _oCleGent = NTSIstanziaEInitDll(Of CLE__GENT)()
+            End If
+            Return _oCleGent
+        End Get
+        Set(ByVal value As CLE__GENT)
+            _oCleGent = value
+        End Set
+    End Property
+
 
 #End Region
 
@@ -289,83 +310,6 @@ Public Class CLEHHIDBC
     End Function
 
 
-    '''' <summary>
-    '''' Legge la distinta base fino all'ultimo livello
-    '''' </summary>
-    '''' <param name="dttBom"></param>
-    '''' <param name="strCodicePadre"></param>
-    '''' <param name="lstRelazioni"></param>
-    '''' <param name="dizArticoli"></param>
-    '''' <param name="intLivello"></param>
-    'Public Overridable Sub LeggiRicorsivanenteDistinte(
-    '                ByVal dttBom As DataTable,
-    '                ByVal strCodicePadre As String,
-    '                ByRef lstRelazioni As List(Of HHDTO_movdis_row),
-    '                ByVal dizArticoli As Dictionary(Of String, HHDTO_articolo),
-    '                ByVal intLivello As Integer)
-
-    '    ' Limite massimo di profondità
-    '    If intLivello > 20 Then
-    '        Throw New Exception("Superato il limite massimo di 20 livelli nella distinta.")
-    '    End If
-
-    '    ' Cerco tutti i figli del padre corrente
-    '    Dim righe() As DataRow =
-    '        dttBom.Select($"BOM_PARENT = {CStrSQL(strCodicePadre)}")
-
-    '    ' Elaboro ogni figlio
-    '    For Each dr As DataRow In righe
-
-    '        Dim strCodiceFiglio As String = CStr(dr!BOM_CHILD)
-
-    '        ' --------------------------------------------------
-    '        ' leggo l'anagrafica del codice padre e del codice figli.
-    '        ' l'anagrafica non viene riletta ogni volta ma ripresa da un indice letto in precedenza
-    '        Dim oArticoloPadre As HHDTO_articolo = Nothing
-    '        Dim oArticoloFiglio As HHDTO_articolo = Nothing
-
-    '        If Not dizArticoli.TryGetValue(strCodicePadre, oArticoloPadre) Then
-    '            Throw New Exception($"Anagrafica padre non trovata: {strCodicePadre}")
-    '        End If
-
-    '        If Not dizArticoli.TryGetValue(strCodiceFiglio, oArticoloFiglio) Then
-    '            Throw New Exception($"Anagrafica figlio non trovata: {strCodiceFiglio}")
-    '        End If
-    '        ' --------------------------------------------------
-
-
-    '        ' verifico se l'articolo corrente è l'ultimo livello della distinta base.
-    '        ' mi serve saperlo perché, nel caso fosse l'ultima foglia, dovrei controllare in 
-    '        ' anagrafica articoli DBCENT ovvero BOMDB_DOC per leggere alcuni campi dove
-    '        ' dobbiamo leggere la VERA materia prima da aggiungere sotto perché in SolidWork
-    '        ' non viene gestita la MP vera e propria.
-    '        Dim blnUltimoLivello As Boolean = dttBom.Select($"BOM_PARENT={CStrSQL(strCodiceFiglio)}").Length = 0
-
-
-    '        ' Creo la relazione padre-figlio
-    '        Dim objRelazione As New HHDTO_movdis_row With {
-    '            .UID_Padre = strCodicePadre,
-    '            .UID_Figlio = strCodiceFiglio,
-    '            .oCodicePadre = oArticoloPadre,
-    '            .oCodiceFiglio = oArticoloFiglio,
-    '            .Quantita = Convert.ToDecimal(dr!BOM_QTY),
-    '            .Posizione = CStr(dr!BOM_POS),
-    '            .UltimoLivello = blnUltimoLivello
-    '        }
-
-    '        lstRelazioni.Add(objRelazione)
-
-    '        ' Scendo al livello successivo
-    '        LeggiRicorsivanenteDistinte(
-    '            dttBom,
-    '            strCodiceFiglio,
-    '            lstRelazioni,
-    '            dizArticoli,
-    '            intLivello + 1)
-
-    '    Next
-
-    'End Sub
 
     ''' <summary>
     ''' Legge la distinta base fino all'ultimo livello.
@@ -399,11 +343,12 @@ Public Class CLEHHIDBC
     ''' lungo il percorso ricorsivo corrente.
     ''' </summary>
     Public Overridable Sub LeggiDistintaRicorsiva(
-    ByVal dttBom As DataTable,
-    ByVal strCodicePadre As String,
-    ByRef lstRelazioni As List(Of HHDTO_movdis_row),
-    ByVal dizArticoli As Dictionary(Of String, HHDTO_articolo),
-    ByVal hsPercorso As HashSet(Of String))
+                                ByVal dttBom As DataTable,
+                                ByVal strCodicePadre As String,
+                                ByRef lstRelazioni As List(Of HHDTO_movdis_row),
+                                ByVal dizArticoli As Dictionary(Of String, HHDTO_articolo),
+                                ByVal hsPercorso As HashSet(Of String)
+                           )
 
         Try
 
@@ -510,7 +455,7 @@ Public Class CLEHHIDBC
                     .BOM_UID = strUID,
                     .CODE = Convert.ToString(dr!CODE),
                     .DESC1 = Convert.ToString(dr!DESC1),
-                    .UM = "NR",
+                    .UM = "PZ",
                     .MATERIAL = Convert.ToString(dr("MATERIAL")).Trim(),
                     .DESC3 = Convert.ToString(dr("DESC3")).Trim(),
                     .DESC4 = Convert.ToString(dr("DESC4")).Trim(),
@@ -566,10 +511,6 @@ Public Class CLEHHIDBC
     End Function
 
 
-    ''' <summary>
-    ''' Converte un valore in Decimal gestendo
-    ''' sia il formato italiano che quello internazionale.
-    ''' </summary>
 
     ''' <summary>
     ''' Converte un valore in Decimal gestendo
@@ -577,9 +518,9 @@ Public Class CLEHHIDBC
     ''' e internazionali.
     ''' </summary>
     Public Overridable Function TryLeggiDecimale(
-    ByVal valore As Object,
-    ByRef risultato As Decimal
-) As Boolean
+                            ByVal valore As Object,
+                            ByRef risultato As Decimal
+                        ) As Boolean
 
         risultato = 0D
 
@@ -666,7 +607,7 @@ Public Class CLEHHIDBC
     ''' <summary>
     ''' Costruisce la chiave univoca materiale + spessore.
     ''' </summary>
-    Private Function CreaChiaveMateriaPrima(
+    Public Overridable Function CreaChiaveMateriaPrima(
                                                 ByVal materiale As Object,
                                                 ByVal spessore As Object
                                             ) As String
@@ -700,7 +641,7 @@ Public Class CLEHHIDBC
     End Function
 
 
-    Private Function NormalizzaMateriale(ByVal valore As Object) As String
+    Public Overridable Function NormalizzaMateriale(ByVal valore As Object) As String
 
         If valore Is Nothing OrElse IsDBNull(valore) Then
             Return ""
@@ -1014,7 +955,7 @@ Public Class CLEHHIDBC
 
 
 
-    Private Function LeggiPeso(ByVal valore As Object) As Decimal
+    Public Overridable Function LeggiPeso(ByVal valore As Object) As Decimal
 
         If valore Is Nothing OrElse IsDBNull(valore) Then
             Return 0D
@@ -1063,6 +1004,291 @@ Public Class CLEHHIDBC
 
     End Function
 
+
+    ''' <returns></returns>
+    ''' <summary>
+    ''' Normalizza le distinte DBCent nella struttura richiesta da ERP.
+    ''' Ogni oggetto rappresenta un codice padre e tutti i suoi figli diretti.
+    ''' </summary>
+    ''' <returns></returns>
+    Public Overridable Function ImportaDistinte() As Boolean
+
+        Try
+
+            ' --------------------------------------------------
+            ' Verifico la disponibilità delle distinte originali
+            ' --------------------------------------------------
+            If olsDistinteBase Is Nothing OrElse olsDistinteBase.Count = 0 Then
+                Return False
+            End If
+
+            ' --------------------------------------------------
+            ' Verifico la data iniziale di validità
+            ' --------------------------------------------------
+            If Not DataInizioValiditaImportazione.HasValue Then
+                olsErroriImportazione.Add("Data inizio validità non impostata.")
+                Return False
+            End If
+
+            Dim dtInizioValidita As Date = DataInizioValiditaImportazione.Value
+
+            Dim dtFineValidita As New Date(2099, 12, 31)
+
+            ' --------------------------------------------------
+            ' Inizializzo le collezioni
+            ' --------------------------------------------------
+            olsDistinteERP.Clear()
+
+            ' Dizionario utilizzato per raggruppare le distinte
+            ' in base al codice articolo padre.
+            Dim dizDistinteERP As New Dictionary(Of String, HHDTO_distinteERP)(StringComparer.OrdinalIgnoreCase)
+
+            ' --------------------------------------------------
+            ' Scorro tutte le distinte originali DBCent
+            ' --------------------------------------------------
+            For Each oDistinta As HHDTO_distbas In olsDistinteBase
+
+                If oDistinta Is Nothing OrElse oDistinta.oMovdis Is Nothing Then
+                    Continue For
+                End If
+
+                ' --------------------------------------------------
+                ' Scorro tutte le relazioni padre-figlio
+                ' --------------------------------------------------
+                For Each oMovdis As HHDTO_movdis_row In oDistinta.oMovdis
+
+                    ' --------------------------------------------------
+                    ' 1. Inserisco la relazione originale DBCent
+                    ' --------------------------------------------------
+                    If Not AggiungiRelazioneDistintaERP(
+                                                            oMovdis,
+                                                            dizDistinteERP,
+                                                            dtInizioValidita,
+                                                            dtFineValidita
+                                                        ) Then
+
+                        Return False
+
+                    End If
+
+                    ' --------------------------------------------------
+                    ' 2. Verifico l'eventuale MP gestionale
+                    ' --------------------------------------------------
+                    If oMovdis.oMateriaPrimaGestionale IsNot Nothing AndAlso oMovdis.AssociazioneMateriaPrimaRiuscita Then
+
+                        ' --------------------------------------------------
+                        ' Creo una nuova relazione:
+                        ' LAMIERA -> MP GESTIONALE
+                        ' --------------------------------------------------
+                        Dim oRelazioneMP As New HHDTO_movdis_row
+                        With oRelazioneMP
+                            .UID_Padre = oMovdis.oCodiceFiglio.BOM_UID
+                            .UID_Figlio = oMovdis.oMateriaPrimaGestionale.BOM_UID
+                            .oCodicePadre = oMovdis.oCodiceFiglio
+                            .oCodiceFiglio = oMovdis.oMateriaPrimaGestionale
+                            .Quantita = oMovdis.QuantitaMateriaPrima
+                            .Posizione = String.Empty
+                            .UltimoLivello = True
+                        End With
+
+                        ' --------------------------------------------------
+                        ' Inserisco la relazione nella distinta ERP
+                        ' del codice padre LAMIERA
+                        ' --------------------------------------------------
+                        If Not AggiungiRelazioneDistintaERP(oRelazioneMP,
+                                                        dizDistinteERP,
+                                                        dtInizioValidita,
+                                                        dtFineValidita
+                                                        ) Then
+
+                            Return False
+                        End If
+                    End If
+                Next
+            Next
+
+            ' --------------------------------------------------
+            ' 3. Verifico che siano state create delle distinte
+            ' --------------------------------------------------
+            If olsDistinteERP.Count = 0 Then
+                Return False
+            End If
+
+            ' --------------------------------------------------
+            ' 4. Scorro tutte le distinte normalizzate
+            ' --------------------------------------------------
+            For Each oDistintaERP As HHDTO_distinteERP In olsDistinteERP
+
+
+                If Not CreaArticoliDistintaBase(oDistintaERP) Then
+
+                End If
+
+                If Not oCldIdbc.InserisciDistinta(strDittaCorrente, oDistintaERP) Then
+
+                End If
+                '
+                ' Codice padre:
+                ' oDistintaERP.oArticoloPadre.CODE
+                '
+                ' 2. In base all'esistenza:
+                '
+                ' - Distinta esistente
+                ' - Distinta non esistente
+                '
+                ' 3. Tua logica di gestione/scrittura
+                '
+                ' Componenti diretti:
+                ' oDistintaERP.olsComponenti
+
+                ' ==================================================
+
+            Next
+
+            Return True
+
+        Catch ex As Exception
+
+            CLN__STD.GestErr(ex, Me, oApp.InfoError)
+
+            Return False
+
+        End Try
+
+    End Function
+
+    Public Overridable Function CreaArticoliDistintaBase(oDistintaERP As HHDTO_distinteERP) As Boolean
+
+        Dim dsTmp As DataSet
+        Dim bInSilence As Boolean = True
+        Dim oCleGarti As CLE__GARTI = Nothing
+        Dim strArti As String = ""
+        Try
+
+            ' controllo prima il codice padrea
+            If Not oDistintaERP.oArticoloPadre.EsistenteInGestionale Then
+                oCleGarti = CType(oCleGent.Istanzia("BE__GARTI", bInSilence), CLE__GARTI)
+                strArti = oDistintaERP.oArticoloPadre.CODE
+                dsTmp = oCleGarti.Nuovo(strArti)
+                With dsTmp.Tables("ARTICO").Rows(0)
+                    !ar_descr = oDistintaERP.oArticoloPadre.DESC1
+                    !ar_unmis = oDistintaERP.oArticoloPadre.UM
+                    !ar_note = "ARTICOLO CREATO TRAMITE GENT"
+                End With
+                If oCleGarti.Salva() Then
+                    oApp.MsgBoxErr("Articolo """ & strArti & """ NON creato!")
+                End If
+            End If
+
+
+            ' poi controlli i figli
+            For Each oComponente As HHDTO_movdis_row In oDistintaERP.olsComponenti
+                If Not oComponente.oCodiceFiglio.EsistenteInGestionale Then
+                    oCleGarti = CType(oCleGent.Istanzia("BE__GARTI", bInSilence), CLE__GARTI)
+                    strArti = oComponente.oCodiceFiglio.CODE
+                    dsTmp = oCleGarti.Nuovo(strArti)
+                    With dsTmp.Tables("ARTICO").Rows(0)
+                        !ar_descr = oComponente.oCodiceFiglio.DESC1
+                        !ar_unmis = oComponente.oCodiceFiglio.UM
+                        !ar_note = "ARTICOLO CREATO TRAMITE GENT"
+                    End With
+                    If Not oCleGarti.Salva() Then
+                        oApp.MsgBoxErr("Articolo """ & strArti & """ NON creato!")
+                    End If
+                End If
+            Next
+
+
+            Return True
+        Catch ex As Exception
+            CLN__STD.GestErr(ex, Me, oApp.InfoError)
+        End Try
+    End Function
+
+    Public Overridable Function AggiungiRelazioneDistintaERP(
+                                                            ByVal oRelazione As HHDTO_movdis_row,
+                                                            ByVal dizDistinteERP As Dictionary(Of String, HHDTO_distinteERP),
+                                                            ByVal dtInizioValidita As Date,
+                                                            ByVal dtFineValidita As Date
+                                                        ) As Boolean
+
+        Try
+
+            If oRelazione Is Nothing OrElse
+               oRelazione.oCodicePadre Is Nothing OrElse
+               oRelazione.oCodiceFiglio Is Nothing Then
+
+                olsErroriImportazione.Add(
+                    "Relazione padre-figlio non valida."
+                )
+
+                Return False
+
+            End If
+
+            Dim strCodicePadre As String =
+                Convert.ToString(oRelazione.oCodicePadre.CODE).Trim()
+
+            Dim strCodiceFiglio As String =
+                Convert.ToString(oRelazione.oCodiceFiglio.CODE).Trim()
+
+            If strCodicePadre = "" OrElse strCodiceFiglio = "" Then
+
+                olsErroriImportazione.Add(
+                    "Codice padre o codice figlio non valorizzato."
+                )
+
+                Return False
+
+            End If
+
+            Dim oDistintaERP As HHDTO_distinteERP = Nothing
+
+            ' --------------------------------------------------
+            ' Verifico se esiste già la distinta del padre
+            ' --------------------------------------------------
+            If Not dizDistinteERP.TryGetValue(
+                strCodicePadre,
+                oDistintaERP
+            ) Then
+
+                ' --------------------------------------------------
+                ' Creo una nuova distinta ERP
+                ' --------------------------------------------------
+                oDistintaERP = New HHDTO_distinteERP With {
+                    .oArticoloPadre = oRelazione.oCodicePadre,
+                    .DataInizioValidita = dtInizioValidita,
+                    .DataFineValidita = dtFineValidita
+                }
+
+                dizDistinteERP.Add(
+                    strCodicePadre,
+                    oDistintaERP
+                )
+
+                olsDistinteERP.Add(oDistintaERP)
+
+            End If
+
+            ' --------------------------------------------------
+            ' Aggiungo la relazione alla distinta del padre
+            ' --------------------------------------------------
+            ' Non effettuo aggregazioni:
+            ' ogni relazione viene mantenuta singolarmente.
+
+            oDistintaERP.olsComponenti.Add(oRelazione)
+
+            Return True
+
+        Catch ex As Exception
+
+            CLN__STD.GestErr(ex, Me, oApp.InfoError)
+
+            Return False
+
+        End Try
+
+    End Function
 
 
 

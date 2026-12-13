@@ -66,6 +66,7 @@ Public Class FRMHHIDBC
     Public WithEvents tlbGuida As NTSInformatica.NTSBarButtonItem
     Public WithEvents tlbEsci As NTSInformatica.NTSBarButtonItem
     Public WithEvents tlbElabora As NTSBarButtonItem
+    Public WithEvents tlbImporta As NTSBarButtonItem
     Public WithEvents pnIdbc As NTSPanel
     Public WithEvents fmRisultati As NTSGroupBox
     Public WithEvents trDiba As NTSTreeView
@@ -115,6 +116,7 @@ Public Class FRMHHIDBC
         Me.NtsBarManager1 = New NTSInformatica.NTSBarManager()
         Me.tlbMain = New NTSInformatica.NTSBar()
         Me.tlbElabora = New NTSInformatica.NTSBarButtonItem()
+        Me.tlbImporta = New NTSInformatica.NTSBarButtonItem()
         Me.tlbEspandiTutto = New NTSInformatica.NTSBarButtonItem()
         Me.tlbCollassaTutto = New NTSInformatica.NTSBarButtonItem()
         Me.tlbZoom = New NTSInformatica.NTSBarButtonItem()
@@ -128,6 +130,7 @@ Public Class FRMHHIDBC
         Me.ImageList1 = New System.Windows.Forms.ImageList(Me.components)
         Me.pnRight = New NTSInformatica.NTSPanel()
         Me.fmLegenda = New NTSInformatica.NTSGroupBox()
+        Me.lbCodartInesistente = New NTSInformatica.NTSLabel()
         Me.lbMpLamieraKO = New NTSInformatica.NTSLabel()
         Me.lbMpLamieraOK = New NTSInformatica.NTSLabel()
         Me.fmInfo = New NTSInformatica.NTSGroupBox()
@@ -135,7 +138,6 @@ Public Class FRMHHIDBC
         Me.pnIdbc = New NTSInformatica.NTSPanel()
         Me.fmRisultati = New NTSInformatica.NTSGroupBox()
         Me.trDiba = New NTSInformatica.NTSTreeView()
-        Me.lbCodartInesistente = New NTSInformatica.NTSLabel()
         CType(Me.dttSmartArt, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NtsBarManager1, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.pnRight, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -151,14 +153,13 @@ Public Class FRMHHIDBC
         '
         'NtsBarManager1
         '
-        Me.NtsBarManager1.AllowCustomization = False
         Me.NtsBarManager1.Bars.AddRange(New DevExpress.XtraBars.Bar() {Me.tlbMain})
         Me.NtsBarManager1.DockControls.Add(Me.barDockControlTop)
         Me.NtsBarManager1.DockControls.Add(Me.barDockControlBottom)
         Me.NtsBarManager1.DockControls.Add(Me.barDockControlLeft)
         Me.NtsBarManager1.DockControls.Add(Me.barDockControlRight)
         Me.NtsBarManager1.Form = Me
-        Me.NtsBarManager1.Items.AddRange(New DevExpress.XtraBars.BarItem() {Me.tlbZoom, Me.tlbStrumenti, Me.tlbGuida, Me.tlbEsci, Me.tlbElabora, Me.tlbEspandiTutto, Me.tlbCollassaTutto})
+        Me.NtsBarManager1.Items.AddRange(New DevExpress.XtraBars.BarItem() {Me.tlbZoom, Me.tlbStrumenti, Me.tlbGuida, Me.tlbEsci, Me.tlbElabora, Me.tlbImporta, Me.tlbEspandiTutto, Me.tlbCollassaTutto})
         Me.NtsBarManager1.MaxItemId = 17
         '
         'tlbMain
@@ -167,7 +168,7 @@ Public Class FRMHHIDBC
         Me.tlbMain.DockCol = 0
         Me.tlbMain.DockRow = 0
         Me.tlbMain.DockStyle = DevExpress.XtraBars.BarDockStyle.Top
-        Me.tlbMain.LinksPersistInfo.AddRange(New DevExpress.XtraBars.LinkPersistInfo() {New DevExpress.XtraBars.LinkPersistInfo(Me.tlbElabora), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbEspandiTutto), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbCollassaTutto), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbZoom, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbStrumenti, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbGuida, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbEsci)})
+        Me.tlbMain.LinksPersistInfo.AddRange(New DevExpress.XtraBars.LinkPersistInfo() {New DevExpress.XtraBars.LinkPersistInfo(Me.tlbElabora), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbImporta), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbEspandiTutto), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbCollassaTutto), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbZoom, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbStrumenti, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbGuida, True), New DevExpress.XtraBars.LinkPersistInfo(Me.tlbEsci)})
         Me.tlbMain.OptionsBar.AllowQuickCustomization = False
         Me.tlbMain.OptionsBar.DisableClose = True
         Me.tlbMain.OptionsBar.DrawDragBorder = False
@@ -180,6 +181,13 @@ Public Class FRMHHIDBC
         Me.tlbElabora.Id = 16
         Me.tlbElabora.Name = "tlbElabora"
         Me.tlbElabora.Visible = True
+        '
+        'tlbImporta
+        '
+        Me.tlbImporta.Caption = "Importa"
+        Me.tlbImporta.Id = 17
+        Me.tlbImporta.Name = "tlbImporta"
+        Me.tlbImporta.Visible = True
         '
         'tlbEspandiTutto
         '
@@ -275,6 +283,7 @@ Public Class FRMHHIDBC
         Me.pnRight.Location = New System.Drawing.Point(366, 0)
         Me.pnRight.Name = "pnRight"
         Me.pnRight.Size = New System.Drawing.Size(332, 518)
+        Me.pnRight.Visible = True
         '
         'fmLegenda
         '
@@ -289,6 +298,19 @@ Public Class FRMHHIDBC
         Me.fmLegenda.Name = "fmLegenda"
         Me.fmLegenda.Size = New System.Drawing.Size(332, 118)
         Me.fmLegenda.Text = "LEGENDA COLORI"
+        Me.fmLegenda.Visible = True
+        '
+        'lbCodartInesistente
+        '
+        Me.lbCodartInesistente.AutoEllipsis = True
+        Me.lbCodartInesistente.BackColor = System.Drawing.Color.Transparent
+        Me.lbCodartInesistente.ForeColor = System.Drawing.Color.Red
+        Me.lbCodartInesistente.Location = New System.Drawing.Point(4, 72)
+        Me.lbCodartInesistente.Name = "lbCodartInesistente"
+        Me.lbCodartInesistente.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
+        Me.lbCodartInesistente.Size = New System.Drawing.Size(316, 20)
+        Me.lbCodartInesistente.Text = "*** = Articolo non presente in anagrafica"
+        Me.lbCodartInesistente.UseMnemonic = False
         '
         'lbMpLamieraKO
         '
@@ -324,6 +346,7 @@ Public Class FRMHHIDBC
         Me.fmInfo.Name = "fmInfo"
         Me.fmInfo.Size = New System.Drawing.Size(332, 400)
         Me.fmInfo.Text = "INFO"
+        Me.fmInfo.Visible = True
         '
         'NtsSplitter1
         '
@@ -342,6 +365,7 @@ Public Class FRMHHIDBC
         Me.pnIdbc.Location = New System.Drawing.Point(0, 0)
         Me.pnIdbc.Name = "pnIdbc"
         Me.pnIdbc.Size = New System.Drawing.Size(363, 518)
+        Me.pnIdbc.Visible = True
         '
         'fmRisultati
         '
@@ -354,6 +378,7 @@ Public Class FRMHHIDBC
         Me.fmRisultati.Name = "fmRisultati"
         Me.fmRisultati.Size = New System.Drawing.Size(363, 518)
         Me.fmRisultati.Text = "DISTINTE BASE DA IMPORTARE"
+        Me.fmRisultati.Visible = True
         '
         'trDiba
         '
@@ -362,18 +387,6 @@ Public Class FRMHHIDBC
         Me.trDiba.Name = "trDiba"
         Me.trDiba.Size = New System.Drawing.Size(359, 493)
         Me.trDiba.TabIndex = 0
-        '
-        'lbCodartInesistente
-        '
-        Me.lbCodartInesistente.AutoEllipsis = True
-        Me.lbCodartInesistente.BackColor = System.Drawing.Color.Transparent
-        Me.lbCodartInesistente.ForeColor = System.Drawing.Color.Red
-        Me.lbCodartInesistente.Location = New System.Drawing.Point(4, 72)
-        Me.lbCodartInesistente.Name = "lbCodartInesistente"
-        Me.lbCodartInesistente.NTSBordeStyle = NTSInformatica.NTSLabel.NTSBorderStyle.FieldDescription
-        Me.lbCodartInesistente.Size = New System.Drawing.Size(316, 20)
-        Me.lbCodartInesistente.Text = "*** = Articolo non presente in anagrafica"
-        Me.lbCodartInesistente.UseMnemonic = False
         '
         'FRMHHIDBC
         '
@@ -481,7 +494,7 @@ Public Class FRMHHIDBC
                 tlbElabora.GlyphPath = (oApp.ChildImageDir & "\elabora.png")
                 tlbEspandiTutto.GlyphPath = (oApp.ChildImageDir & "\BSOR.PNG")
                 tlbCollassaTutto.GlyphPath = (oApp.ChildImageDir & "\TESTATA.PNG")
-
+                tlbImporta.GlyphPath = (oApp.ChildImageDir & "\IMPORT.PNG")
             Catch ex As Exception
                 'Non gestisco l'errore: 
                 'se non c'è una immagine prendo quella a design
@@ -1018,6 +1031,24 @@ Public Class FRMHHIDBC
     Public Overridable Sub tlbCollassaTutto_ItemClick(sender As Object, e As ItemClickEventArgs) Handles tlbCollassaTutto.ItemClick
         Try
             trDiba.CollapseAll()
+        Catch ex As Exception
+            CLN__STD.GestErr(ex, Me, oApp.InfoError)
+        End Try
+    End Sub
+
+    Public Overridable Sub tlbImporta_ItemClick(sender As Object, e As ItemClickEventArgs) Handles tlbImporta.ItemClick
+        Try
+ChiediData:
+            Dim strData As String = oApp.InputBoxNew("Data inizio validità distinte", Now.Date.ToString)
+            If strData.Trim = "" Then GoTo ChiediData
+
+            oCleIdbc.DataInizioValiditaImportazione = NTSCDate(strData)
+
+            If Not oCleIdbc.ImportaDistinte() Then
+                Return
+            End If
+
+            oApp.MsgBoxInfo("Importazione completata con successo.")
         Catch ex As Exception
             CLN__STD.GestErr(ex, Me, oApp.InfoError)
         End Try

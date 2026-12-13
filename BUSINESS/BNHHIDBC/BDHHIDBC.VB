@@ -176,6 +176,30 @@ Public Class CLDHHIDBC
         End Try
     End Function
 
+    ''' <summary>
+    ''' Verifica l'esistenza della distinta base 
+    ''' </summary>
+    ''' <param name="strDitta"></param>
+    ''' <param name="strCoddb"></param>
+    ''' <returns></returns>
+    Public Overridable Function isDistintaBaseEsistente(strDitta As String, strCoddb As String) As Boolean
+        Dim strSQL As String = ""
+        Try
+            strSQL = $"select count(*) from distbas where distbas.codditt={CStrSQL(strCoddb)} and distbas.db_coddb={CStrSQL(strCoddb)}"
+
+            Using dtt As DataTable = OpenRecordset(strSQL, CLE__APP.DBTIPO.DBAZI)
+                If dtt.Rows.Count > 0 Then
+                    Return CInt(dtt.Rows(0)(0)) > 0
+                Else
+                    Return False
+                End If
+            End Using
+
+        Catch ex As Exception
+            CLN__STD.GestErr(ex, Me, "")
+        End Try
+    End Function
+
 
 #Region "Metodi per connessione\interrogazione database esterno"
 
@@ -271,6 +295,12 @@ Public Class CLDHHIDBC
         End Try
         Return obj
     End Function
+
+    Friend Function InserisciDistinta(strDittaCorrente As String, oDistintaERP As HHDTO_distinteERP) As Boolean
+        Return True
+    End Function
+
+
 
 #End Region
 

@@ -44,7 +44,7 @@ Public Class HHDTO_movdis_row
     Public Property oMateriaPrimaGestionale As HHDTO_articolo
 
     ''' <summary>
-    ''' Quantità della materia prima gestionale
+    ''' Peso della materia prima gestionale. BOMDB_DOC.WEIGHT
     ''' </summary>
     Public Property QuantitaMateriaPrima As Decimal
 
