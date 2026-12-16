@@ -1157,6 +1157,8 @@ Public Class CLEHHIDBC
 
     End Function
 
+
+    Public lsLista As New List(Of String)
     Public Overridable Function CreaArticoliDistintaBase(oDistintaERP As HHDTO_distinteERP) As Boolean
 
         Dim dsTmp As DataSet
@@ -1169,6 +1171,8 @@ Public Class CLEHHIDBC
             If Not oDistintaERP.oArticoloPadre.EsistenteInGestionale Then
                 oCleGarti = CType(oCleGent.Istanzia("BE__GARTI", bInSilence), CLE__GARTI)
                 strArti = oDistintaERP.oArticoloPadre.CODE
+                lsLista.Add(strArti)
+                dsTmp = New DataSet
                 dsTmp = oCleGarti.Nuovo(strArti)
                 With dsTmp.Tables("ARTICO").Rows(0)
                     !ar_descr = oDistintaERP.oArticoloPadre.DESC1
@@ -1186,6 +1190,8 @@ Public Class CLEHHIDBC
                 If Not oComponente.oCodiceFiglio.EsistenteInGestionale Then
                     oCleGarti = CType(oCleGent.Istanzia("BE__GARTI", bInSilence), CLE__GARTI)
                     strArti = oComponente.oCodiceFiglio.CODE
+                    lsLista.Add(strArti)
+                    dsTmp = New DataSet
                     dsTmp = oCleGarti.Nuovo(strArti)
                     With dsTmp.Tables("ARTICO").Rows(0)
                         !ar_descr = oComponente.oCodiceFiglio.DESC1
