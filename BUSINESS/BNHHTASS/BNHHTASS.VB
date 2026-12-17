@@ -33,6 +33,8 @@ Public Class FRMHHTASS
     Public WithEvents tb_duratamesi As NTSGridColumn
     Friend WithEvents tb_obsoleto As NTSGridColumn
     Friend WithEvents tb_tipo As NTSGridColumn
+    Friend WithEvents tb_importo As NTSGridColumn
+    Friend WithEvents tb_note As NTSGridColumn
     Public WithEvents grvTass As NTSInformatica.NTSGridView
 
 #End Region
@@ -91,6 +93,8 @@ Public Class FRMHHTASS
         Me.tb_duratamesi = New NTSInformatica.NTSGridColumn()
         Me.tb_obsoleto = New NTSInformatica.NTSGridColumn()
         Me.tb_tipo = New NTSInformatica.NTSGridColumn()
+        Me.tb_importo = New NTSInformatica.NTSGridColumn()
+        Me.tb_note = New NTSInformatica.NTSGridColumn()
         CType(Me.dttSmartArt, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.NtsBarManager1, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.pnTass, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -249,7 +253,7 @@ Public Class FRMHHTASS
         'grvTass
         '
         Me.grvTass.ActiveFilterEnabled = False
-        Me.grvTass.Columns.AddRange(New DevExpress.XtraGrid.Columns.GridColumn() {Me.tb_codtipoassicur, Me.tb_destipoassicur, Me.tb_flscadenza, Me.tb_duratamesi, Me.tb_obsoleto, Me.tb_tipo})
+        Me.grvTass.Columns.AddRange(New DevExpress.XtraGrid.Columns.GridColumn() {Me.tb_codtipoassicur, Me.tb_destipoassicur, Me.tb_flscadenza, Me.tb_duratamesi, Me.tb_obsoleto, Me.tb_tipo, Me.tb_importo, Me.tb_note})
         Me.grvTass.CustomizationFormBounds = New System.Drawing.Rectangle(680, 326, 208, 170)
         Me.grvTass.Enabled = True
         Me.grvTass.GridControl = Me.grTass
@@ -306,7 +310,7 @@ Public Class FRMHHTASS
         Me.tb_flscadenza.OptionsColumn.AllowSort = DevExpress.Utils.DefaultBoolean.[False]
         Me.tb_flscadenza.OptionsFilter.AllowFilter = False
         Me.tb_flscadenza.Visible = True
-        Me.tb_flscadenza.VisibleIndex = 3
+        Me.tb_flscadenza.VisibleIndex = 4
         '
         'tb_duratamesi
         '
@@ -320,7 +324,7 @@ Public Class FRMHHTASS
         Me.tb_duratamesi.OptionsColumn.AllowSort = DevExpress.Utils.DefaultBoolean.[False]
         Me.tb_duratamesi.OptionsFilter.AllowFilter = False
         Me.tb_duratamesi.Visible = True
-        Me.tb_duratamesi.VisibleIndex = 4
+        Me.tb_duratamesi.VisibleIndex = 5
         '
         'tb_obsoleto
         '
@@ -334,7 +338,7 @@ Public Class FRMHHTASS
         Me.tb_obsoleto.OptionsColumn.AllowSort = DevExpress.Utils.DefaultBoolean.[False]
         Me.tb_obsoleto.OptionsFilter.AllowFilter = False
         Me.tb_obsoleto.Visible = True
-        Me.tb_obsoleto.VisibleIndex = 5
+        Me.tb_obsoleto.VisibleIndex = 6
         '
         'tb_tipo
         '
@@ -349,6 +353,34 @@ Public Class FRMHHTASS
         Me.tb_tipo.OptionsFilter.AllowFilter = False
         Me.tb_tipo.Visible = True
         Me.tb_tipo.VisibleIndex = 2
+        '
+        'tb_importo
+        '
+        Me.tb_importo.AppearanceCell.Options.UseBackColor = True
+        Me.tb_importo.AppearanceCell.Options.UseTextOptions = True
+        Me.tb_importo.Caption = "Importo €"
+        Me.tb_importo.Enabled = True
+        Me.tb_importo.FieldName = "tb_importo"
+        Me.tb_importo.FilterMode = DevExpress.XtraGrid.ColumnFilterMode.DisplayText
+        Me.tb_importo.Name = "tb_importo"
+        Me.tb_importo.OptionsColumn.AllowSort = DevExpress.Utils.DefaultBoolean.[False]
+        Me.tb_importo.OptionsFilter.AllowFilter = False
+        Me.tb_importo.Visible = True
+        Me.tb_importo.VisibleIndex = 3
+        '
+        'tb_note
+        '
+        Me.tb_note.AppearanceCell.Options.UseBackColor = True
+        Me.tb_note.AppearanceCell.Options.UseTextOptions = True
+        Me.tb_note.Caption = "Note"
+        Me.tb_note.Enabled = True
+        Me.tb_note.FieldName = "tb_note"
+        Me.tb_note.FilterMode = DevExpress.XtraGrid.ColumnFilterMode.DisplayText
+        Me.tb_note.Name = "tb_note"
+        Me.tb_note.OptionsColumn.AllowSort = DevExpress.Utils.DefaultBoolean.[False]
+        Me.tb_note.OptionsFilter.AllowFilter = False
+        Me.tb_note.Visible = True
+        Me.tb_note.VisibleIndex = 7
         '
         'FRMHHTASS
         '
@@ -510,6 +542,8 @@ Public Class FRMHHTASS
             tb_flscadenza.NTSSetParamCHK(oMenu, "Gestione scadenza", "S", "N")
             tb_duratamesi.NTSSetParamNUM(oMenu, "Durata (mesi)", "#0", 0)
             tb_obsoleto.NTSSetParamCHK(oMenu, "Obsoleto", "S", "N")
+            tb_importo.NTSSetParamNUM(oMenu, "Importo €", oApp.FormatImporti, 0)
+            tb_note.NTSSetParamSTR(oMenu, "note", 0)
 
 
             'Chiamo lo script per inizializzare i controlli caricati con Source Extender

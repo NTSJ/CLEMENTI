@@ -50,21 +50,6 @@ Public Class CLF__CLIE
         End Set
     End Property
 
-    Private _strHHLivelloRating As String
-    ''' <summary>
-    ''' all'avvio della procedura registra il livello di rating dell'assicurazione impostata sul cliente.
-    ''' Serve in fase di salvataggio per capire se l'assicurazione è stata modificata
-    ''' </summary>
-    ''' <returns></returns>
-    Public Property strHHLivelloRating() As String
-        Get
-            Return _strHHLivelloRating
-        End Get
-        Set(ByVal value As String)
-            _strHHLivelloRating = value
-        End Set
-    End Property
-
 #End Region
 
 
@@ -175,6 +160,20 @@ Public Class CLF__CLIE
                         End If
                         ThrowRemoteEvent(New NTSEventArgs(strTipoEv, strMsg))
                         ' -------------------------------------------------------------
+
+                        ' ---------------------------------------------------------------
+                        ' chiedo se importare l'import dell'assicurazione scelta aggiornando il campo fido cliente
+                        Dim dImporto As Decimal = NTSCDec(dtt.Rows(0)!tb_importo)
+                        If dImporto > 0 Then
+                            Dim e1 As New NTSEventArgs(ThMsg.MSG_YESNO, $"Aggiornare l'importo del fido con quello dell'assicurazione selezionata (€ {Math.Round(dImporto, 2)})?")
+                            ThrowRemoteEvent(e1)
+                            If e1.RetValue = ThMsg.RETVALUE_YES Then
+                                e.Row!an_fido = dImporto
+                            End If
+                        End If
+                        ' ---------------------------------------------------------------
+
+
                     Else
                         ' errore, codice non valido
                         ThrowRemoteEvent(New NTSEventArgs("", "codice non valido"))
@@ -230,7 +229,6 @@ Public Class CLF__CLIE
         Try
             nHHdimCodAssic = NTSCInt(dsShared.Tables("ANAGRA").Rows(0)!an_hhcodtipoassicur)
             dHHDataInizioAssicur = NTSCDate(dsShared.Tables("ANAGRA").Rows(0)!an_hhdatainizioassicur)
-            strHHLivelloRating = dsShared.Tables("ANAGRA").Rows(0)!an_hhlivellorating.ToString
         Catch ex As Exception
             CLN__STD.GestErr(ex, Me, oApp.InfoError)
         End Try
@@ -288,7 +286,6 @@ Public Class CLF__CLIE
             With dsShared.Tables("ANAGRA").Rows(0)
                 If NTSCInt(dsShared.Tables("ANAGRA").Rows(0)!an_hhcodtipoassicur) <> nHHdimCodAssic Then Return True
                 If NTSCDate(dsShared.Tables("ANAGRA").Rows(0)!an_hhdatainizioassicur) <> NTSCDate(dHHDataInizioAssicur) Then Return True
-                If Not String.Equals(dsShared.Tables("ANAGRA").Rows(0)!an_hhlivellorating.ToString, strHHLivelloRating, StringComparison.CurrentCultureIgnoreCase) Then Return True
             End With
 
             Return False

@@ -37,7 +37,6 @@ Public Class FRO__STFI
 
             grvStfi.NTSGetColumnByName("tb_hhcodassicurazione").Enabled = False
             grvStfi.NTSGetColumnByName("tb_hhdatainizioassicur").Enabled = False
-            grvStfi.NTSGetColumnByName("tb_hhlivellorating").Enabled = False
             grvStfi.NTSGetColumnByName("xx_hhdestipoassicur").Enabled = False
 
         Catch ex As Exception
